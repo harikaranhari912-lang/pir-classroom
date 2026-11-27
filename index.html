@@ -3,426 +3,602 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PIR Classroom Automation — Interactive Guide</title>
-  <meta name="description" content="Interactive guide and live classroom simulator for PIR motion-sensor lighting and fan automation. Cut wasted classroom electricity by 70%–80% with a 103-day payback.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23006bd6'/%3E%3Ccircle cx='32' cy='28' r='11' fill='%23ffffff'/%3E%3Cpath d='M25 43h14l-2 7H27l-2-7z' fill='%23ffffff' opacity='0.88'/%3E%3C/svg%3E">
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <title>PIR Smart Classroom — Interactive Guide &amp; Live Simulator</title>
+  <meta name="description" content="Interactive classroom simulator and guide showing how PIR motion sensors automatically switch classroom lights and fans ON when students enter and OFF after they leave.">
+  <meta name="theme-color" content="#1e1b4b">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='27' r='11' fill='%23fde047'/%3E%3Cpath d='M25 42h14l-2 8H27l-2-8z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
   <style>
     :root {
-      color-scheme: light;
-      --background: #fbfbfd;
-      --surface-container-low: #f5f5f7;
-      --surface-container: #e8e8ed;
-      --surface-container-high: #dcdce1;
-      --on-surface: #1d1d1f;
-      --on-surface-variant: #6e6e73;
-      --outline: #d2d2d7;
-      --outline-variant: #e5e5ea;
-      --primary: #006bd6;
-      --on-primary: #ffffff;
-      --primary-hover: #0058b0;
-      --primary-container: #e8f1fd;
-      --on-primary-container: #0058b0;
-      --secondary: #bf4800;
-      --tertiary: #1d1d1f;
-      --error: #d70015;
-      --on-error: #ffffff;
-      --positive: #248a3d;
-      --positive-container: #eaf6ed;
-      --on-positive-container: #18642b;
-      --warning: #bf4800;
-      --warning-container: #fdf0e8;
-      --on-warning-container: #8f3600;
-      --focus: #006bd6;
-      --lamp-on: #f59e0b;
-      --lamp-glow: rgba(245, 158, 11, 0.18);
-      --lamp-off: #aeaeb2;
-      --sensor-beam: rgba(0, 107, 214, 0.14);
-      --sensor-beam-stroke: rgba(0, 107, 214, 0.45);
-      --sensor-idle: rgba(174, 174, 178, 0.16);
-      --desk-fill: #e8e8ed;
-      --desk-stroke: #d2d2d7;
-      --room-wall: #1d1d1f;
-      --room-floor: #ffffff;
-      --data-1: #006bd6;
-      --data-2: #bf4800;
-      --data-context: #aeaeb2;
-      --font-headline: 'Inter Tight', sans-serif;
-      --font-body: 'Inter', sans-serif;
-      --font-label: 'Inter', sans-serif;
-      --rounded: 9999px;
-      --rounded-md: 0.75rem;
-      --rounded-lg: 1.25rem;
-      --rounded-full: 9999px;
-      --headline-tracking: -0.035em;
-      --section-tracking: -0.02em;
-      --figure-tracking: -0.03em;
-      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
-      --seg-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
-      --chevron: " \203A";
-      --display-size: clamp(2.35rem, 1.4rem + 3.6vw, 4.15rem);
-      --headline-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
-      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem);
-      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-      --label-size: clamp(0.8125rem, 0.78rem + 0.12vw, 0.875rem);
-      --space-xs: 0.25rem;
-      --space-sm: 0.5rem;
-      --space-md: 1rem;
-      --space-lg: 1.5rem;
-      --space-xl: 2.5rem;
-      --space-2xl: 4rem;
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-      --dur-micro: 120ms;
-      --dur-short: 220ms;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --surface: rgba(255, 255, 255, 0.92);
+      --border: rgba(148, 163, 184, 0.28);
+      --blue: #2563eb;
+      --indigo: #4f46e5;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --amber: #f59e0b;
+      --orange: #ea580c;
+      --font-head: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --shadow-sm: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.12);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
-      overflow-x: clip;
-      margin: 0;
-      padding: 0;
-      background-color: var(--background);
-      color: var(--on-surface);
-      font-family: var(--font-body);
-      font-size: var(--body-size);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      scroll-behavior: smooth;
+      margin: 0; padding: 0; overflow-x: clip;
+      font-family: var(--font-body); color: var(--ink);
+      background: #f4f7ff; line-height: 1.6;
+      scroll-behavior: smooth; -webkit-font-smoothing: antialiased;
     }
-    header { position: static !important; }
-    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: var(--space-lg); }
-    .container * { min-width: 0; }
-    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-    .band { padding-block: var(--space-2xl); background-color: var(--background); }
-    .band.alt { background-color: var(--surface-container-low); }
-    .band.alt .tile { background-color: var(--background); }
+    /* Live Animated Background */
+    .live-bg {
+      position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 48%, #ecfdf5 100%);
+    }
+    .blob {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55;
+      will-change: transform; animation: floatBlob 18s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 520px; height: 520px; top: -130px; left: -120px; background: radial-gradient(circle, #93c5fd, #6366f1); animation-duration: 20s; }
+    .blob-2 { width: 480px; height: 480px; top: 32%; right: -130px; background: radial-gradient(circle, #fde68a, #fb923c); animation-duration: 24s; animation-delay: -6s; }
+    .blob-3 { width: 540px; height: 540px; bottom: -160px; left: 20%; background: radial-gradient(circle, #6ee7b7, #38bdf8); animation-duration: 22s; animation-delay: -11s; }
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(45px, 35px) scale(1.08); }
+      100% { transform: translate(-35px, 60px) scale(0.95); }
+    }
 
-    .headline-stack { text-align: center; padding-block: var(--space-xl) var(--space-xl); }
-    .headline-stack.hero { padding-block: var(--space-2xl) var(--space-xl); }
-    .eyebrow { display: inline-block; color: var(--secondary); font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; margin-bottom: var(--space-sm); }
-    .headline-stack h1 { font-family: var(--font-headline); font-size: var(--display-size); font-weight: 700; letter-spacing: var(--headline-tracking); line-height: 1.05; margin: 0 auto; max-width: 18ch; color: var(--on-surface); }
-    .headline-stack h2 { font-family: var(--font-headline); font-size: var(--headline-size); font-weight: 700; letter-spacing: var(--section-tracking); line-height: 1.1; margin: 0 auto; max-width: 24ch; color: var(--on-surface); }
-    .headline-stack .lede { color: var(--on-surface-variant); max-width: 54ch; margin: var(--space-md) auto 0; font-size: var(--subhead-size); line-height: 1.5; font-weight: 400; }
+    .container { width: 100%; max-width: 1160px; margin: 0 auto; padding-inline: 1.5rem; }
 
-    .action-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-md); margin-top: var(--space-lg); }
-    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); min-height: 44px; padding: var(--space-sm) var(--space-lg); border-radius: var(--rounded); border: 0; background-color: var(--primary); color: var(--on-primary); font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-    .btn-primary:hover { background-color: var(--primary-hover); }
-    .btn-primary:active { transform: scale(0.98); }
-    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); min-height: 44px; padding: var(--space-sm) var(--space-lg); border-radius: var(--rounded); border: 0; background-color: var(--surface-container); color: var(--on-surface); font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-    .btn-secondary:hover { background-color: var(--surface-container-high); }
-    .btn-secondary:active { transform: scale(0.98); }
-    .btn-secondary[aria-pressed="true"] { background-color: var(--primary-container); color: var(--on-primary-container); }
-    .btn-secondary svg, .pill-toggle svg { width: 18px; height: 18px; flex-shrink: 0; }
-    .link-more { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-sm); color: var(--primary); font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; text-decoration: none; }
-    .link-more::after { content: var(--chevron); margin-left: var(--space-xs); }
-    .link-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .nav-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; min-height: 62px; padding-block: 0.35rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); font: 800 1.08rem var(--font-head); letter-spacing: -0.02em; }
+    .brand-badge { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--blue), var(--violet)); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35); }
+    .brand-badge svg { width: 18px; height: 18px; }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.15rem; }
+    .nav-links a { text-decoration: none; color: var(--ink-muted); font-size: 0.9rem; font-weight: 600; padding: 0.35rem 0.65rem; border-radius: 999px; transition: 0.2s; }
+    .nav-links a:hover { color: var(--blue); background: rgba(37, 99, 235, 0.08); }
 
-    .tile { background-color: var(--surface-container-low); border-radius: var(--rounded-lg); padding: var(--space-xl) var(--space-lg); border: 0; }
-    .tile-interactive { cursor: pointer; transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
-    .tile-interactive:hover { box-shadow: var(--tile-shadow-hover); transform: translateY(-2px); }
+    /* Hero */
+    .hero-section { padding: 2rem 0 2.5rem; }
+    .hero-banner {
+      position: relative; overflow: hidden; border-radius: 28px;
+      padding: clamp(2rem, 4vw, 3.6rem) clamp(1.5rem, 4vw, 3rem);
+      color: #fff; text-align: center;
+      background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 42%, #4338ca 75%, #0f766e 100%);
+      background-size: 200% 200%; animation: heroGradient 12s ease infinite;
+      box-shadow: 0 24px 55px rgba(30, 58, 138, 0.26);
+    }
+    @keyframes heroGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .hero-glow { position: absolute; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, rgba(250, 204, 21, 0.28), transparent 70%); top: -120px; right: -80px; pointer-events: none; }
+    .hero-pill { display: inline-flex; align-items: center; gap: 0.45rem; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); padding: 0.38rem 1rem; border-radius: 999px; font-size: 0.84rem; font-weight: 600; color: #fde68a; margin-bottom: 1.1rem; }
+    .hero-banner h1 { font-family: var(--font-head); font-size: clamp(2rem, 1.4rem + 2.8vw, 3.45rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; max-width: 19ch; margin: 0 auto; }
+    .hero-banner p { max-width: 58ch; margin: 1rem auto 0; font-size: clamp(1rem, 0.94rem + 0.3vw, 1.16rem); color: rgba(241, 245, 249, 0.92); }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.85rem; margin-top: 1.6rem; }
+    .btn-hero-main { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.85rem 1.65rem; border-radius: 999px; background: linear-gradient(135deg, #f59e0b, #f97316); color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 10px 24px rgba(245, 158, 11, 0.38); transition: transform 0.2s; }
+    .btn-hero-main:hover { transform: translateY(-2px); }
+    .btn-hero-ghost { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff; font-weight: 600; text-decoration: none; }
+    .btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.24); }
 
-    .figures-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--space-lg); margin-top: var(--space-lg); }
-    .tile.figure { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-sm); }
-    .tile.figure .fig-label { font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; color: var(--on-surface-variant); }
-    .tile.figure .fig-value { font-family: var(--font-headline); font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.25rem); font-weight: 700; letter-spacing: var(--figure-tracking); line-height: 1.05; color: var(--on-surface); font-variant-numeric: tabular-nums; }
-    .tile.figure .fig-unit { font-size: 0.55em; font-weight: 600; margin-left: var(--space-xs); }
-    .tile.figure .fig-caption { font-size: var(--label-size); color: var(--on-surface-variant); max-width: 28ch; line-height: 1.45; margin: 0; }
+    /* KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1.25rem; margin-top: 1.6rem; }
+    .kpi-card { background: var(--surface); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 22px; padding: 1.5rem 1.35rem; box-shadow: var(--shadow-sm); display: flex; align-items: flex-start; gap: 1rem; transition: transform 0.2s; }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .kpi-icon { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
+    .kpi-icon.green { background: linear-gradient(135deg, #10b981, #059669); }
+    .kpi-icon.blue { background: linear-gradient(135deg, #3b82f6, #4f46e5); }
+    .kpi-icon.amber { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .kpi-num { font-family: var(--font-head); font-size: 1.95rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+    .kpi-title { font-weight: 700; font-size: 0.95rem; margin-top: 0.2rem; }
+    .kpi-desc { font-size: 0.85rem; color: var(--ink-muted); margin-top: 0.2rem; }
 
-    .chip { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-md); border-radius: var(--rounded-full); font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; background-color: var(--primary-container); color: var(--on-primary-container); }
-    .chip.positive { background-color: var(--positive-container); color: var(--on-positive-container); }
-    .chip.warning { background-color: var(--warning-container); color: var(--on-warning-container); }
-    .chip.neutral { background-color: var(--surface-container); color: var(--on-surface); }
+    /* Sections */
+    .section { padding: 2.75rem 0; }
+    section[id] { scroll-margin-top: 72px; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 1.8rem; }
+    .section-tag { display: inline-block; padding: 0.28rem 0.9rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(37, 99, 235, 0.1); color: var(--blue); margin-bottom: 0.55rem; }
+    .section-head h2 { font-family: var(--font-head); font-size: clamp(1.65rem, 1.2rem + 1.5vw, 2.35rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin: 0; }
+    .section-head p { color: var(--ink-muted); margin: 0.65rem 0 0; font-size: 1.02rem; }
 
-    .sim-wrapper { container-type: inline-size; }
-    .sim-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
-    @container (max-width: 820px) { .sim-grid { grid-template-columns: minmax(0, 1fr); } }
-    .classroom-stage { background-color: var(--surface-container-low); border-radius: var(--rounded-lg); padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md); }
-    .stage-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); }
-    .stage-title { font-family: var(--font-headline); font-size: var(--subhead-size); font-weight: 600; letter-spacing: var(--section-tracking); margin: 0; }
-    .svg-room-wrap { width: 100%; border-radius: var(--rounded-md); overflow: hidden; background-color: var(--room-floor); }
-    .svg-room-wrap svg { display: block; width: 100%; height: auto; }
+    .glass-panel { background: var(--surface); backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 26px; padding: clamp(1.2rem, 2.5vw, 1.85rem); box-shadow: var(--shadow-lg); }
+
+    /* Story Buttons */
+    .story-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.35rem; }
+    .story-btn {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.9rem 1rem; border-radius: 16px; border: 2px solid #e2e8f0;
+      background: #ffffff; color: var(--ink); text-align: left; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .story-btn:hover { border-color: #93c5fd; transform: translateY(-1px); }
+    .story-btn.active-occupied { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #10b981; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.18); }
+    .story-btn.active-quiet { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #f59e0b; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.18); }
+    .story-btn.active-empty { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #3b82f6; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.18); }
+    .story-num { width: 32px; height: 32px; border-radius: 10px; background: #f1f5f9; font: 800 0.95rem var(--font-head); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .story-btn.active-occupied .story-num { background: #10b981; color: #fff; }
+    .story-btn.active-quiet .story-num { background: #f59e0b; color: #fff; }
+    .story-btn.active-empty .story-num { background: #3b82f6; color: #fff; }
+    .story-title { display: block; font-weight: 700; font-size: 0.94rem; line-height: 1.25; }
+    .story-sub { display: block; font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.12rem; }
+
+    .sim-main-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 1.5rem; align-items: start; }
+    @media (max-width: 920px) {
+      .sim-main-grid { grid-template-columns: 1fr; }
+      .story-buttons { grid-template-columns: 1fr; }
+    }
+
+    /* Realistic Classroom Stage */
+    .room-stage { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 22px; padding: 1rem; display: flex; flex-direction: column; gap: 0.9rem; }
+    .room-hud { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; }
+    .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .hud-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.38rem 0.88rem; border-radius: 999px; font-size: 0.83rem; font-weight: 700; }
+    .hud-pill.on { background: #dcfce7; color: #166534; }
+    .hud-pill.off { background: #1e293b; color: #f8fafc; }
+    .hud-pill.warn { background: #ffedd5; color: #9a3412; }
+    .watt-meter { font: 800 0.88rem var(--font-head); padding: 0.38rem 0.88rem; border-radius: 999px; background: #fff; border: 1px solid #cbd5e1; }
+
+    .room-svg-box { position: relative; border-radius: 16px; overflow: hidden; border: 2px solid #94a3b8; box-shadow: inset 0 0 24px rgba(15, 23, 42, 0.08); }
+    .room-svg-box svg { display: block; width: 100%; height: auto; }
+
+    /* Door animation & Darkness Overlay */
+    #door-pivot { transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 56px 360px; }
+    #room-darkness { transition: opacity 0.65s ease; pointer-events: none; }
+    .fan-spin { transform-box: fill-box; transform-origin: center; }
+    .fan-spin.running { animation: spinFan 0.55s linear infinite; }
     @keyframes spinFan { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .fan-blades { transform-box: fill-box; transform-origin: center; }
-    .fan-blades.spinning { animation: spinFan 1.1s linear infinite; }
-    @keyframes pulseBeam { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.35; } }
-    .beam-active { animation: pulseBeam 1.6s var(--ease-in-out) infinite; }
 
-    .sim-controls { display: flex; flex-direction: column; gap: var(--space-lg); }
-    .control-group { display: flex; flex-direction: column; gap: var(--space-sm); }
-    .control-label { font-family: var(--font-label); font-size: var(--label-size); font-weight: 600; color: var(--on-surface); }
-    .control-hint { font-size: var(--label-size); color: var(--on-surface-variant); margin: 0; }
-    .segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); background-color: var(--surface-container); padding: var(--space-xs); border-radius: var(--rounded); }
-    .seg-btn { min-height: 44px; padding: var(--space-xs) var(--space-sm); border: 0; border-radius: var(--rounded); background-color: transparent; color: var(--on-surface-variant); font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
-    .seg-btn:hover { color: var(--on-surface); }
-    .seg-btn[aria-pressed="true"] { background-color: var(--background); color: var(--on-surface); font-weight: 600; box-shadow: var(--seg-shadow); }
-    .activity-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--space-sm); }
-    .pill-toggle { display: flex; align-items: center; justify-content: center; gap: var(--space-sm); min-height: 44px; padding: var(--space-sm) var(--space-md); border-radius: var(--rounded); border: 1px solid var(--outline); background-color: var(--background); color: var(--on-surface); font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
-    .pill-toggle:hover { background-color: var(--surface-container-low); }
-    .pill-toggle[aria-pressed="true"] { background-color: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-
-    .timer-card { background-color: var(--surface-container-low); border-radius: var(--rounded-md); padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm); }
-    .timer-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
-    .timer-readout { font-family: var(--font-headline); font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: var(--figure-tracking); }
-    .progress-track { width: 100%; height: 8px; background-color: var(--surface-container); border-radius: var(--rounded-full); overflow: hidden; }
-    .progress-fill { height: 100%; width: 100%; background-color: var(--primary); border-radius: var(--rounded-full); transition: width var(--dur-short) linear, background-color var(--dur-short) var(--ease-out); }
-    .timer-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
-    .status-list { display: flex; flex-direction: column; }
-    .status-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); padding-block: var(--space-sm); border-bottom: 1px solid var(--outline-variant); }
-    .status-row:last-child { border-bottom: 0; }
-    .status-key { color: var(--on-surface-variant); font-size: var(--label-size); font-weight: 500; }
-    .plain-note { background-color: var(--primary-container); color: var(--on-primary-container); border-radius: var(--rounded-md); padding: var(--space-md); font-size: var(--label-size); line-height: 1.5; }
-
-    .flow-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: var(--space-md); margin-bottom: var(--space-xl); }
-    .flow-step { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); min-height: 44px; padding: var(--space-md); border-radius: var(--rounded-lg); border: 0; background-color: var(--surface-container-low); color: var(--on-surface); text-align: left; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
-    .flow-step:hover { background-color: var(--surface-container); }
-    .flow-step[aria-pressed="true"] { background-color: var(--tertiary); color: var(--background); }
-    .flow-step[aria-pressed="true"] .flow-sub { color: var(--surface-container); }
-    .flow-num { font-family: var(--font-label); font-size: var(--label-size); font-weight: 600; color: var(--primary); }
-    .flow-step[aria-pressed="true"] .flow-num { color: var(--primary-container); }
-    .flow-title { font-family: var(--font-headline); font-size: var(--subhead-size); font-weight: 600; }
-    .flow-sub { font-size: var(--label-size); color: var(--on-surface-variant); }
-
-    .component-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--space-lg); }
-    .comp-card { display: flex; flex-direction: column; gap: var(--space-md); transition: box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
-    .comp-card.highlighted { background-color: var(--primary-container); box-shadow: var(--tile-shadow-hover); }
-    .comp-head { display: flex; align-items: center; gap: var(--space-md); }
-    .comp-icon { width: 44px; height: 44px; border-radius: var(--rounded-md); background-color: var(--background); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .comp-icon svg { width: 22px; height: 22px; }
-    .comp-card.highlighted .comp-icon { background-color: var(--primary); color: var(--on-primary); }
-    .comp-role { font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; color: var(--secondary); }
-    .comp-name { font-family: var(--font-headline); font-size: var(--subhead-size); font-weight: 700; letter-spacing: var(--section-tracking); margin: 0; }
-    .comp-part { font-size: var(--label-size); font-weight: 500; color: var(--on-surface-variant); }
-    .comp-desc { margin: 0; color: var(--on-surface); line-height: 1.55; }
-    .comp-fact { margin-top: auto; padding-top: var(--space-sm); border-top: 1px solid var(--outline-variant); font-size: var(--label-size); color: var(--on-surface-variant); }
-    .comp-fact strong { color: var(--on-surface); font-weight: 600; }
-
-    .energy-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: var(--space-xl); align-items: center; }
-    .energy-wrapper { container-type: inline-size; }
-    @container (max-width: 760px) { .energy-grid { grid-template-columns: minmax(0, 1fr); } }
-    .chart-box { position: relative; min-height: 280px; width: 100%; display: flex; align-items: center; justify-content: center; }
-    .chart-fallback { padding: var(--space-lg); border-radius: var(--rounded-md); background-color: var(--surface-container-low); color: var(--on-surface-variant); font-size: var(--label-size); text-align: center; }
-    .preset-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-    .preset-btn { min-height: 44px; padding: var(--space-xs) var(--space-md); border-radius: var(--rounded); border: 0; background-color: var(--surface-container); color: var(--on-surface); font-family: var(--font-label); font-size: var(--label-size); font-weight: 500; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
-    .preset-btn:hover { background-color: var(--surface-container-high); }
-    .preset-btn[aria-pressed="true"] { background-color: var(--primary); color: var(--on-primary); }
-    .slider-field { display: flex; flex-direction: column; gap: var(--space-xs); }
-    .slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
-    .slider-val { font-family: var(--font-headline); font-weight: 700; font-size: var(--subhead-size); font-variant-numeric: tabular-nums; color: var(--primary); }
-    input[type="range"] { width: 100%; height: 44px; accent-color: var(--primary); cursor: pointer; }
-    .energy-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
-    .mini-stat { background-color: var(--surface-container-low); border-radius: var(--rounded-md); padding: var(--space-md); }
-    .mini-stat-label { font-size: var(--label-size); color: var(--on-surface-variant); margin-bottom: var(--space-xs); }
-    .mini-stat-val { font-family: var(--font-headline); font-size: 1.75rem; font-weight: 700; letter-spacing: var(--figure-tracking); font-variant-numeric: tabular-nums; line-height: 1.1; }
-
-    .placement-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--space-lg); margin-bottom: var(--space-2xl); }
-    .placement-card { display: flex; flex-direction: column; gap: var(--space-md); }
-    .placement-diagram { background-color: var(--background); border-radius: var(--rounded-md); padding: var(--space-sm); }
-    .placement-diagram svg { display: block; width: 100%; height: auto; }
-    .placement-card h3 { font-family: var(--font-headline); font-size: var(--subhead-size); font-weight: 700; letter-spacing: var(--section-tracking); margin: 0; }
-    .placement-card p { margin: 0; color: var(--on-surface-variant); }
-
-    .checklist-panel { max-width: 780px; margin: 0 auto; }
-    .checklist-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg); }
-    .checklist-header h3 { font-family: var(--font-headline); font-size: var(--headline-size); font-weight: 700; letter-spacing: var(--section-tracking); margin: 0; }
-    .step-list { display: flex; flex-direction: column; gap: var(--space-md); }
-    .step-item { display: flex; align-items: flex-start; gap: var(--space-md); background-color: var(--surface-container-low); border-radius: var(--rounded-lg); padding: var(--space-lg); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
-    .step-item:hover { background-color: var(--surface-container); }
-    .step-item.done { background-color: var(--positive-container); }
-    .step-check { width: 24px; height: 24px; margin-top: 2px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
-    .step-num-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; border-radius: var(--rounded-full); background-color: var(--background); color: var(--on-surface); font-family: var(--font-label); font-size: var(--label-size); font-weight: 600; flex-shrink: 0; }
-    .step-item.done .step-num-pill { background-color: var(--positive); color: var(--on-primary); }
-    .step-content { display: flex; flex-direction: column; gap: var(--space-xs); }
-    .step-title { font-family: var(--font-headline); font-size: var(--subhead-size); font-weight: 600; letter-spacing: var(--section-tracking); }
-    .step-desc { color: var(--on-surface-variant); margin: 0; line-height: 1.5; }
-    .step-item.done .step-desc { color: var(--on-surface); }
-    .checklist-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-top: var(--space-lg); }
-    .checklist-note { font-size: var(--label-size); color: var(--on-surface-variant); }
-    footer.band.alt { padding-block: var(--space-xl); }
-    .source-note { max-width: 68ch; margin: 0 auto; text-align: center; color: var(--on-surface-variant); font-size: var(--label-size); line-height: 1.6; }
-
-    @media (max-width: 640px) {
-      .band { padding-block: var(--space-xl); }
-      .container { padding-inline: var(--space-md); }
-      .tile { padding: var(--space-lg) var(--space-md); }
-      .segmented { grid-template-columns: 1fr; border-radius: var(--rounded-lg); }
-      .energy-metrics { grid-template-columns: 1fr; }
+    .room-empty-banner {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; opacity: 0; transition: opacity 0.45s ease;
     }
+    .room-empty-banner.visible { opacity: 1; }
+    .empty-card-overlay {
+      background: rgba(15, 23, 42, 0.86); color: #fff;
+      border: 1px solid rgba(148, 163, 184, 0.4); backdrop-filter: blur(8px);
+      padding: 0.9rem 1.4rem; border-radius: 16px; text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .empty-card-overlay strong { display: block; font-family: var(--font-head); font-size: 1.1rem; color: #93c5fd; }
+    .empty-card-overlay span { font-size: 0.86rem; color: #e2e8f0; }
+
+    .story-callout { border-radius: 16px; padding: 0.95rem 1.1rem; display: flex; align-items: flex-start; gap: 0.8rem; font-size: 0.93rem; line-height: 1.48; }
+    .story-callout.state-on { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .story-callout.state-waiting { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .story-callout.state-off { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .story-callout.state-override { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+    .story-callout svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 2px; }
+
+    /* Side Panel */
+    .sim-side { display: flex; flex-direction: column; gap: 0.9rem; }
+    .side-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 1.05rem 1.1rem; }
+    .side-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 0.45rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .timer-big { font: 800 2rem/1 var(--font-head); font-variant-numeric: tabular-nums; color: var(--blue); }
+    .bar-bg { width: 100%; height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 0.6rem 0; }
+    .bar-fill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.12s linear; }
+    .speed-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
+    .mini-btn { display: inline-flex; align-items: center; gap: 0.38rem; padding: 0.46rem 0.8rem; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--ink); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .mini-btn:hover { background: #e2e8f0; }
+    .mini-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .mini-btn svg { width: 14px; height: 14px; }
+
+    .mode-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; background: #f1f5f9; padding: 0.28rem; border-radius: 12px; margin-top: 0.45rem; }
+    .mode-btn { padding: 0.52rem 0.35rem; border: 0; border-radius: 9px; background: transparent; color: var(--ink-muted); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .mode-btn[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1); }
+
+    /* Live 4-Step Pipeline */
+    .pipeline-wrap { margin-top: 1.35rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .pipeline-label { font-size: 0.82rem; font-weight: 700; color: var(--ink-muted); margin-bottom: 0.75rem; text-align: center; letter-spacing: 0.03em; }
+    .pipeline-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; }
+    @media (max-width: 820px) { .pipeline-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .pipeline-grid { grid-template-columns: 1fr; } }
+    .pipe-card { border-radius: 16px; padding: 0.9rem 1rem; background: #fff; border: 2px solid #e2e8f0; transition: all 0.25s ease; }
+    .pipe-card.lit-green { border-color: #10b981; background: #ecfdf5; }
+    .pipe-card.lit-amber { border-color: #f59e0b; background: #fffbeb; }
+    .pipe-card.lit-blue { border-color: #3b82f6; background: #eff6ff; }
+    .pipe-step { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); }
+    .pipe-name { font: 700 0.98rem var(--font-head); margin: 0.12rem 0; }
+    .pipe-state { font-size: 0.82rem; font-weight: 600; }
+
+    /* Hardware Parts */
+    .cards-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 1.25rem; }
+    .hw-card { background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 22px; padding: 1.45rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 0.75rem; transition: transform 0.2s; }
+    .hw-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .hw-top { display: flex; align-items: center; gap: 0.85rem; }
+    .hw-badge { width: 46px; height: 46px; border-radius: 14px; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .hw-badge.c1 { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+    .hw-badge.c2 { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+    .hw-badge.c3 { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .hw-badge.c4 { background: linear-gradient(135deg, #10b981, #0d9488); }
+    .hw-role { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--blue); }
+    .hw-card h3 { font-family: var(--font-head); font-size: 1.16rem; margin: 0.1rem 0 0; }
+    .hw-part { font-size: 0.82rem; color: var(--ink-muted); font-weight: 500; }
+    .hw-card p { margin: 0; font-size: 0.93rem; color: #334155; }
+    .hw-chip { margin-top: auto; padding-top: 0.6rem; border-top: 1px solid #e2e8f0; font-size: 0.82rem; color: var(--ink-muted); }
+
+    /* Energy Calculator */
+    .energy-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2rem; align-items: center; }
+    @media (max-width: 820px) { .energy-grid { grid-template-columns: 1fr; } }
+    .preset-group { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.15rem; }
+    .preset-pill { padding: 0.48rem 0.95rem; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .preset-pill[aria-pressed="true"] { background: linear-gradient(135deg, var(--blue), var(--indigo)); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28); }
+    .slider-box { margin-bottom: 1rem; }
+    .slider-top { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.25rem; }
+    .slider-num { color: var(--blue); font: 800 0.95rem var(--font-head); }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .stat-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; margin-top: 0.7rem; }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 0.9rem; }
+    .stat-box span { font-size: 0.8rem; color: var(--ink-muted); display: block; }
+    .stat-box strong { font: 800 1.6rem var(--font-head); color: var(--emerald); }
+    .chart-wrap { position: relative; min-height: 280px; width: 100%; }
+
+    /* Placement & Checklist */
+    .place-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.25rem; margin-bottom: 2.25rem; }
+    .place-card { background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 22px; padding: 1.3rem; box-shadow: var(--shadow-sm); }
+    .place-svg { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 0.5rem; margin-bottom: 0.85rem; }
+    .place-svg svg { display: block; width: 100%; height: auto; }
+    .place-card h3 { font-family: var(--font-head); margin: 0 0 0.35rem; font-size: 1.1rem; }
+    .place-card p { margin: 0; font-size: 0.91rem; color: var(--ink-muted); }
+
+    .check-panel { max-width: 820px; margin: 0 auto; }
+    .check-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.15rem; }
+    .check-head h3 { font: 800 1.4rem var(--font-head); margin: 0; }
+    .check-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .check-item { display: flex; align-items: flex-start; gap: 0.9rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1rem 1.1rem; cursor: pointer; transition: 0.2s; }
+    .check-item:hover { border-color: #93c5fd; }
+    .check-item.done { background: #ecfdf5; border-color: #6ee7b7; }
+    .check-item input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--emerald); flex-shrink: 0; }
+    .check-title { font-weight: 700; display: block; }
+    .check-desc { font-size: 0.89rem; color: var(--ink-muted); margin: 0.2rem 0 0; }
+    .check-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+
+    footer { margin-top: 2rem; padding: 2rem 0 2.5rem; text-align: center; color: var(--ink-muted); font-size: 0.88rem; border-top: 1px solid rgba(148, 163, 184, 0.25); background: rgba(255, 255, 255, 0.6); }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-      .fan-blades.spinning, .beam-active { animation: none !important; }
     }
   </style>
 </head>
 <body>
+  <div class="live-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
 
-  <!-- Band 1: Hero & Key Energy Savings Cards -->
-  <section class="band">
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge"><i data-lucide="zap"></i></span>
+        <span>PIR Smart Classroom</span>
+      </a>
+      <div class="nav-links">
+        <a href="#simulator">Live Simulator</a>
+        <a href="#how-it-works">4 Parts</a>
+        <a href="#savings">Energy Calculator</a>
+        <a href="#setup">Setup Guide</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero-section" id="top">
     <div class="container">
-      <header class="headline-stack hero">
-        <span class="eyebrow">PIR classroom automation</span>
-        <h1>Lights and fans that switch off when the room is empty</h1>
-        <p class="lede">
-          College classrooms often waste electricity for hours after students leave. A small Passive Infrared (PIR) sensor notices body warmth and movement, keeping the room bright during lessons and switching appliances off once everyone goes.
-        </p>
-        <div class="action-row">
-          <a href="#simulator" class="btn-primary">Try the room simulator</a>
-          <a href="#installation" class="link-more">Follow the setup guide</a>
+      <div class="hero-banner">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-pill"><i data-lucide="sparkles" style="width:16px;height:16px"></i> Automatic Classroom Energy Saver</div>
+        <h1>Lights &amp; fans turn ON for students, and OFF when they leave</h1>
+        <p>Watch how a Passive Infrared (PIR) sensor detects students walking into the classroom, keeps lights and ceiling fans running during lessons, and automatically switches everything off after everyone walks out.</p>
+        <div class="hero-actions">
+          <a href="#simulator" class="btn-hero-main"><i data-lucide="play-circle" style="width:19px;height:19px"></i> Watch Live Room Simulator</a>
+          <a href="#how-it-works" class="btn-hero-ghost">See 4 Hardware Parts</a>
         </div>
-      </header>
+      </div>
 
-      <div class="figures-grid" aria-label="Key performance figures">
-        <article class="tile figure">
-          <span class="fig-label">Typical electricity saved</span>
-          <div class="fig-value">77.78<span class="fig-unit">%</span></div>
-          <p class="fig-caption">Measured within a 70%–80% energy reduction range across college classrooms</p>
-        </article>
-        <article class="tile figure">
-          <span class="fig-label">Hardware payback time</span>
-          <div class="fig-value">103<span class="fig-unit">days</span></div>
-          <p class="fig-caption">Roughly 3.4 months to cover the low hardware cost through lower electricity bills</p>
-        </article>
-        <article class="tile figure">
-          <span class="fig-label">Quiet-study safety timer</span>
-          <div class="fig-value">10<span class="fig-unit">mins</span></div>
-          <p class="fig-caption">A gentle 600,000 ms delay stops lights flickering off during exams or silent reading</p>
-        </article>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i data-lucide="trending-down"></i></div>
+          <div><div class="kpi-num">77.78%</div><div class="kpi-title">Electricity Saved</div><div class="kpi-desc">Proven 70%–80% cut in wasted classroom power</div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><i data-lucide="calendar-check"></i></div>
+          <div><div class="kpi-num">103 Days</div><div class="kpi-title">Hardware Payback</div><div class="kpi-desc">Covers hardware cost in ~3.4 months</div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon amber"><i data-lucide="timer"></i></div>
+          <div><div class="kpi-num">10 Mins</div><div class="kpi-title">Exam Safety Delay</div><div class="kpi-desc">Prevents flicker off during silent study</div></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Band 2: Interactive Classroom Motion Simulator -->
-  <section class="band alt" id="simulator">
-    <div class="container sim-wrapper">
-      <div class="headline-stack">
-        <span class="eyebrow">Interactive demo</span>
-        <h2>See how the classroom reacts to movement and silence</h2>
-        <p class="lede">Switch between student activity states, test the 10-minute safety countdown, or override the room manually using the three control modes.</p>
+  <!-- REALISTIC ANIMATED CLASSROOM SIMULATOR -->
+  <section class="section" id="simulator">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">Interactive Simulation</span>
+        <h2>Watch students enter, study, and leave the classroom</h2>
+        <p>Press each button to watch the door swing open, students walk in or out, and the lights &amp; ceiling fans react automatically.</p>
       </div>
 
-      <div class="tile">
-        <div class="sim-grid">
-          <div class="classroom-stage">
-            <div class="stage-header">
-              <h3 class="stage-title">Live Classroom View</h3>
-              <span id="sim-badge" class="chip positive">Lights &amp; Fans ON</span>
+      <div class="glass-panel">
+        <div class="story-buttons" role="group" aria-label="Classroom scenario controls">
+          <button type="button" class="story-btn active-occupied" id="btn-occupied" onclick="triggerScenario('enter')">
+            <span class="story-num">1</span>
+            <span><span class="story-title">Students Enter Class</span><span class="story-sub">Door opens &rarr; walk in &rarr; ON</span></span>
+          </button>
+          <button type="button" class="story-btn" id="btn-quiet" onclick="triggerScenario('quiet')">
+            <span class="story-num">2</span>
+            <span><span class="story-title">Sitting Quietly (Exam)</span><span class="story-sub">10-min safety delay keeps ON</span></span>
+          </button>
+          <button type="button" class="story-btn" id="btn-empty" onclick="triggerScenario('leave')">
+            <span class="story-num">3</span>
+            <span><span class="story-title">Students Leave Class</span><span class="story-sub">Walk out door &rarr; turns OFF</span></span>
+          </button>
+        </div>
+
+        <div class="sim-main-grid">
+          <!-- Realistic Architectural Classroom SVG -->
+          <div class="room-stage">
+            <div class="room-hud">
+              <div class="hud-group">
+                <span id="hud-power-pill" class="hud-pill on">Lights &amp; Fans: ON</span>
+                <span id="hud-people-pill" class="hud-pill" style="background:#e0e7ff;color:#3730a3">4 Students Inside</span>
+              </div>
+              <span id="hud-watts" class="watt-meter">Power Use: 240 W</span>
             </div>
 
-            <div class="svg-room-wrap">
-              <svg viewBox="0 0 560 380" role="img" aria-label="Interactive top-down diagram of a classroom showing PIR sensors, student desks, ceiling fan, and lights">
-                <rect x="16" y="16" width="528" height="348" rx="14" fill="var(--room-floor)" stroke="var(--room-wall)" stroke-width="4" />
-                <rect x="44" y="356" width="76" height="14" fill="var(--room-floor)" />
-                <path d="M 44 364 A 72 72 0 0 1 116 292" fill="none" stroke="var(--outline)" stroke-width="2" stroke-dasharray="5 4" />
-                <line x1="44" y1="364" x2="44" y2="292" stroke="var(--room-wall)" stroke-width="4" stroke-linecap="round" />
-                <text x="58" y="346" fill="var(--on-surface-variant)" font-family="Inter, sans-serif" font-size="12" font-weight="600">Door</text>
-                <rect x="170" y="20" width="220" height="8" rx="4" fill="var(--primary)" />
-                <text x="280" y="45" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Inter, sans-serif" font-size="12" font-weight="500">Teaching Board</text>
-                <path id="beam-corner" class="beam-active" d="M 526 32 L 100 350 L 36 210 Z" fill="var(--sensor-beam)" stroke="var(--sensor-beam-stroke)" stroke-width="1.5" stroke-dasharray="6 4" />
-                <circle id="beam-desk" class="beam-active" cx="280" cy="195" r="115" fill="var(--sensor-beam)" stroke="var(--sensor-beam-stroke)" stroke-width="1.5" stroke-dasharray="6 4" />
-                <g fill="var(--desk-fill)" stroke="var(--desk-stroke)" stroke-width="1.5">
-                  <rect x="125" y="110" width="78" height="42" rx="8" />
-                  <rect x="241" y="110" width="78" height="42" rx="8" />
-                  <rect x="357" y="110" width="78" height="42" rx="8" />
-                  <rect x="125" y="210" width="78" height="42" rx="8" />
-                  <rect x="241" y="210" width="78" height="42" rx="8" />
-                  <rect x="357" y="210" width="78" height="42" rx="8" />
+            <div class="room-svg-box">
+              <svg id="classroom-svg" viewBox="0 0 600 400" role="img" aria-label="Realistic top-down animated classroom with swinging door, walking students, desks, lights, fans, and PIR sensors">
+                <defs>
+                  <!-- Wood/Tile Floor Pattern -->
+                  <pattern id="floor-tiles" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <rect width="40" height="40" fill="#f8f5f0"/>
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e7dfd3" stroke-width="1"/>
+                  </pattern>
+                  <!-- Warm Light Glow Gradients -->
+                  <radialGradient id="lamp-glow-grad">
+                    <stop offset="0%" stop-color="#fde047" stop-opacity="0.72"/>
+                    <stop offset="45%" stop-color="#fbbf24" stop-opacity="0.26"/>
+                    <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="sensor-wave-grad">
+                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/>
+                    <stop offset="100%" stop-color="#10b981" stop-opacity="0.03"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- Outside Corridor Strip at Bottom -->
+                <rect x="0" y="360" width="600" height="40" fill="#e2e8f0"/>
+                <text x="200" y="385" fill="#64748b" font-family="Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="1">CORRIDOR OUTSIDE CLASSROOM</text>
+
+                <!-- Classroom Floor -->
+                <rect x="24" y="20" width="552" height="340" rx="10" fill="url(#floor-tiles)"/>
+
+                <!-- Left & Right Glass Windows -->
+                <rect x="18" y="135" width="10" height="120" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+                <rect x="572" y="135" width="10" height="120" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+
+                <!-- Outer Walls -->
+                <path d="M 56 360 L 24 360 L 24 20 L 576 20 L 576 360 L 116 360" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Doorway Threshold & Swing Arc -->
+                <rect x="56" y="355" width="60" height="10" fill="#cbd5e1"/>
+                <path d="M 116 360 A 60 60 0 0 0 56 300" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+
+                <!-- Chalkboard / Smart Board -->
+                <rect x="190" y="22" width="220" height="12" rx="3" fill="#14532d" stroke="#92400e" stroke-width="2.5"/>
+                <text x="300" y="50" text-anchor="middle" fill="#475569" font-family="Inter, sans-serif" font-size="11" font-weight="700">SMART BOARD</text>
+
+                <!-- Teacher Desk & Chair (Front Right) -->
+                <g>
+                  <rect x="455" y="42" width="84" height="34" rx="5" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>
+                  <rect x="480" y="50" width="26" height="16" rx="2" fill="#334155"/>
+                  <rect x="483" y="53" width="20" height="10" rx="1" fill="#93c5fd"/>
+                  <rect x="482" y="29" width="28" height="12" rx="4" fill="#334155"/>
+                  <text x="497" y="88" text-anchor="middle" fill="#64748b" font-family="Inter, sans-serif" font-size="10" font-weight="600">Teacher Desk</text>
                 </g>
-                <g id="students-group">
-                  <circle cx="164" cy="166" r="11" fill="var(--primary)" />
-                  <circle cx="280" cy="166" r="11" fill="var(--primary)" />
-                  <circle cx="396" cy="166" r="11" fill="var(--primary)" />
-                  <circle cx="164" cy="266" r="11" fill="var(--primary)" />
-                  <circle cx="396" cy="266" r="11" fill="var(--primary)" />
-                  <g id="moving-student">
-                    <circle cx="105" cy="300" r="12" fill="var(--secondary)" />
-                    <circle cx="105" cy="300" r="20" fill="none" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="4 3" />
+
+                <!-- Smart Relay & Arduino Wall Controller (Front Left) -->
+                <g>
+                  <rect x="42" y="40" width="76" height="38" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                  <circle id="ctrl-led" cx="56" cy="54" r="5" fill="#22c55e"/>
+                  <text x="66" y="58" fill="#f8fafc" font-family="Inter, sans-serif" font-size="9" font-weight="700">CONTROLLER</text>
+                  <text id="ctrl-status-txt" x="80" y="71" text-anchor="middle" fill="#86efac" font-family="Inter, sans-serif" font-size="8.5" font-weight="600">RELAY ON</text>
+                </g>
+
+                <!-- Animated Signal Wires from Controller to Lights/Fans -->
+                <path id="signal-wire" d="M 118 59 L 188 59 L 188 94 M 188 59 L 412 59 L 412 94 M 300 59 L 300 265" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="6 4" opacity="0.65"/>
+
+                <!-- PIR Detection Zones -->
+                <path id="svg-beam-corner" d="M 558 36 L 130 354 L 34 220 Z" fill="url(#sensor-wave-grad)" stroke="rgba(16,185,129,0.5)" stroke-width="1.5" stroke-dasharray="5 4"/>
+                <circle id="svg-beam-desk" cx="300" cy="215" r="126" fill="url(#sensor-wave-grad)" stroke="rgba(16,185,129,0.45)" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+                <!-- 4 Realistic Student Desks with Chairs & Notebooks -->
+                <g>
+                  <!-- Desk 1 (Front Left) -->
+                  <rect x="172" y="185" width="32" height="16" rx="5" fill="#334155"/>
+                  <rect x="140" y="136" width="96" height="44" rx="6" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+                  <rect x="166" y="146" width="24" height="18" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
+                  <rect x="196" y="148" width="12" height="14" rx="2" fill="#3b82f6"/>
+
+                  <!-- Desk 2 (Back Left) -->
+                  <rect x="172" y="285" width="32" height="16" rx="5" fill="#334155"/>
+                  <rect x="140" y="236" width="96" height="44" rx="6" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+                  <rect x="168" y="246" width="24" height="18" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
+                  <rect x="198" y="248" width="12" height="14" rx="2" fill="#10b981"/>
+
+                  <!-- Desk 3 (Front Right) -->
+                  <rect x="396" y="185" width="32" height="16" rx="5" fill="#334155"/>
+                  <rect x="364" y="136" width="96" height="44" rx="6" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+                  <rect x="390" y="146" width="24" height="18" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
+                  <rect x="420" y="148" width="12" height="14" rx="2" fill="#f43f5e"/>
+
+                  <!-- Desk 4 (Back Right) -->
+                  <rect x="396" y="285" width="32" height="16" rx="5" fill="#334155"/>
+                  <rect x="364" y="236" width="96" height="44" rx="6" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+                  <rect x="392" y="246" width="24" height="18" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
+                  <rect x="422" y="248" width="12" height="14" rx="2" fill="#8b5cf6"/>
+                </g>
+
+                <!-- Animated Walking Trails Layer -->
+                <g id="svg-trails"></g>
+
+                <!-- Animated Students Layer (Controlled by JS requestAnimationFrame) -->
+                <g id="svg-students-layer"></g>
+
+                <!-- Warm Light Glow Halos (Behind Fixtures) -->
+                <circle id="glow-1" cx="188" cy="100" r="95" fill="url(#lamp-glow-grad)"/>
+                <circle id="glow-2" cx="412" cy="100" r="95" fill="url(#lamp-glow-grad)"/>
+
+                <!-- Darkness Overlay When Lights Turn OFF -->
+                <rect id="room-darkness" x="24" y="20" width="552" height="340" rx="10" fill="#0f172a" opacity="0"/>
+
+                <!-- Ceiling LED Tube Lights -->
+                <g>
+                  <rect x="148" y="94" width="80" height="11" rx="5" fill="#334155"/>
+                  <rect id="tube-1" x="152" y="96" width="72" height="7" rx="3.5" fill="#fef08a"/>
+                  <rect x="372" y="94" width="80" height="11" rx="5" fill="#334155"/>
+                  <rect id="tube-2" x="376" y="96" width="72" height="7" rx="3.5" fill="#fef08a"/>
+                </g>
+
+                <!-- 2 Realistic Ceiling Fans -->
+                <g transform="translate(300, 165)">
+                  <g id="fan-1" class="fan-spin running">
+                    <path d="M -5 -42 C -9 -26, -7 -12, -3 -8 L 3 -8 C 7 -12, 9 -26, 5 -42 Z" fill="#334155"/>
+                    <path d="M 42 -5 C 26 -9, 12 -7, 8 -3 L 8 3 C 12 7, 26 9, 42 5 Z" fill="#334155"/>
+                    <path d="M -5 42 C -9 26, -7 12, -3 8 L 3 8 C 7 12, 9 26, 5 42 Z" fill="#334155"/>
+                    <path d="M -42 -5 C -26 -9, -12 -7, -8 -3 L -8 3 C -12 7, -26 9, -42 5 Z" fill="#334155"/>
                   </g>
+                  <circle cx="0" cy="0" r="9" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
                 </g>
-                <g id="light-left">
-                  <circle cx="160" cy="82" r="28" fill="var(--lamp-glow)" />
-                  <circle cx="160" cy="82" r="12" fill="var(--lamp-on)" />
-                  <text x="160" y="106" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Inter, sans-serif" font-size="11" font-weight="500">Light 1</text>
-                </g>
-                <g id="light-right">
-                  <circle cx="400" cy="82" r="28" fill="var(--lamp-glow)" />
-                  <circle cx="400" cy="82" r="12" fill="var(--lamp-on)" />
-                  <text x="400" y="106" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Inter, sans-serif" font-size="11" font-weight="500">Light 2</text>
-                </g>
-                <g transform="translate(280, 195)">
-                  <g id="fan-blades" class="fan-blades spinning">
-                    <rect x="-4" y="-36" width="8" height="28" rx="4" fill="var(--on-surface)" />
-                    <rect x="-4" y="8" width="8" height="28" rx="4" fill="var(--on-surface)" />
-                    <rect x="-36" y="-4" width="28" height="8" rx="4" fill="var(--on-surface)" />
-                    <rect x="8" y="-4" width="28" height="8" rx="4" fill="var(--on-surface)" />
+                <g transform="translate(300, 265)">
+                  <g id="fan-2" class="fan-spin running">
+                    <path d="M -5 -42 C -9 -26, -7 -12, -3 -8 L 3 -8 C 7 -12, 9 -26, 5 -42 Z" fill="#334155"/>
+                    <path d="M 42 -5 C 26 -9, 12 -7, 8 -3 L 8 3 C 12 7, 26 9, 42 5 Z" fill="#334155"/>
+                    <path d="M -5 42 C -9 26, -7 12, -3 8 L 3 8 C 7 12, 9 26, 5 42 Z" fill="#334155"/>
+                    <path d="M -42 -5 C -26 -9, -12 -7, -8 -3 L -8 3 C -12 7, -26 9, -42 5 Z" fill="#334155"/>
                   </g>
-                  <circle cx="0" cy="0" r="9" fill="var(--primary)" />
+                  <circle cx="0" cy="0" r="9" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
                 </g>
-                <text x="280" y="246" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Inter, sans-serif" font-size="11" font-weight="500">Ceiling Fan</text>
-                <circle cx="526" cy="32" r="10" fill="var(--primary)" />
-                <text x="466" y="37" text-anchor="end" fill="var(--on-surface)" font-family="Inter, sans-serif" font-size="11" font-weight="600">Corner PIR</text>
-                <circle cx="280" cy="82" r="9" fill="var(--primary)" />
-                <text x="280" y="70" text-anchor="middle" fill="var(--on-surface)" font-family="Inter, sans-serif" font-size="11" font-weight="600">Desk PIR</text>
+
+                <!-- Swinging Door Leaf (White/Wood visible moving line) -->
+                <g id="door-pivot" style="transform: rotate(0deg)">
+                  <rect x="56" y="356" width="60" height="8" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                  <circle cx="107" cy="360" r="2.5" fill="#f59e0b"/>
+                </g>
+
+                <!-- PIR Sensor Domes on Top Layer -->
+                <g>
+                  <circle id="pir-dot-corner" cx="558" cy="36" r="10" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+                  <text x="543" y="40" text-anchor="end" fill="#0f172a" font-family="Inter, sans-serif" font-size="10.5" font-weight="800">Corner PIR</text>
+                  <circle id="pir-dot-desk" cx="300" cy="115" r="9" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+                  <text x="300" y="102" text-anchor="middle" fill="#0f172a" font-family="Inter, sans-serif" font-size="10.5" font-weight="800">Desk PIR</text>
+                </g>
               </svg>
+
+              <!-- Clear Overlay Message When Empty & Off -->
+              <div id="empty-overlay" class="room-empty-banner">
+                <div class="empty-card-overlay">
+                  <strong>Nobody in the classroom</strong>
+                  <span>Lights and fans are OFF automatically</span>
+                </div>
+              </div>
             </div>
 
-            <div id="sim-explanation" class="plain-note" aria-live="polite">
-              Students are moving in the room. The PIR sensor resets the 10-minute timer to full, keeping lights and fans switched on.
+            <!-- Plain-English Live Story Box -->
+            <div id="story-callout" class="story-callout state-on" aria-live="polite">
+              <i data-lucide="check-circle-2"></i>
+              <div id="story-text">
+                <strong>Students are inside the classroom!</strong> The PIR sensor detects them and automatically keeps lights &amp; fans <strong>ON</strong>.
+              </div>
             </div>
           </div>
 
-          <div class="sim-controls">
-            <div class="control-group">
-              <span class="control-label">1. Simulate classroom activity</span>
-              <p class="control-hint">Test how the sensor behaves during busy lessons, quiet exams, or an empty room.</p>
-              <div class="activity-pills" role="group" aria-label="Classroom activity toggles">
-                <button type="button" class="pill-toggle" id="act-moving" aria-pressed="true" onclick="setActivity('moving')">
-                  <i data-lucide="footprints" aria-hidden="true"></i><span>Moving around</span>
+          <!-- Side Controls -->
+          <div class="sim-side">
+            <div class="side-box">
+              <div class="side-title">
+                <span>10-Minute Auto-Off Timer</span>
+                <span id="timer-mode-badge" style="font-size:0.78rem; color:#2563eb;">5-Sec Fast Demo</span>
+              </div>
+              <div id="timer-clock" class="timer-big">10:00</div>
+              <div class="bar-bg"><div id="timer-bar" class="bar-fill"></div></div>
+              <p id="timer-explain" style="margin:0; font-size:0.85rem; color:var(--ink-muted);">
+                Motion detected—timer stays full at 10:00 so lights and fans stay ON.
+              </p>
+              <div class="speed-row">
+                <button type="button" class="mini-btn active" id="btn-speed-demo" onclick="setDemoSpeed(true)">
+                  <i data-lucide="zap"></i> Fast Demo (5s)
                 </button>
-                <button type="button" class="pill-toggle" id="act-quiet" aria-pressed="false" onclick="setActivity('quiet')">
-                  <i data-lucide="book-open" aria-hidden="true"></i><span>Sitting quietly</span>
+                <button type="button" class="mini-btn" id="btn-speed-real" onclick="setDemoSpeed(false)">
+                  <i data-lucide="clock"></i> Real Time (10m)
                 </button>
-                <button type="button" class="pill-toggle" id="act-empty" aria-pressed="false" onclick="setActivity('empty')">
-                  <i data-lucide="door-open" aria-hidden="true"></i><span>Empty room</span>
+                <button type="button" class="mini-btn" onclick="skipWaitNow()">
+                  <i data-lucide="skip-forward"></i> Skip Wait
                 </button>
               </div>
             </div>
 
-            <div class="control-group">
-              <span class="control-label">2. Choose system control mode</span>
-              <p class="control-hint">Switch between automatic sensor control or manual Bluetooth app overrides.</p>
-              <div class="segmented" role="group" aria-label="System control mode">
-                <button type="button" class="seg-btn" id="mode-auto" aria-pressed="true" onclick="setMode('auto')">AUTO</button>
-                <button type="button" class="seg-btn" id="mode-on" aria-pressed="false" onclick="setMode('force_on')">FORCE ON</button>
-                <button type="button" class="seg-btn" id="mode-off" aria-pressed="false" onclick="setMode('force_off')">FORCE OFF</button>
+            <div class="side-box">
+              <div class="side-title">
+                <span>Teacher Bluetooth Phone Control</span>
+                <span style="font-size:0.75rem; color:var(--ink-muted);">Optional Override</span>
+              </div>
+              <p style="margin:0; font-size:0.83rem; color:var(--ink-muted);">
+                Keep on <strong>AUTO</strong> for automatic sensor control, or force ON/OFF from an Android phone.
+              </p>
+              <div class="mode-seg" role="group" aria-label="Phone override mode">
+                <button type="button" class="mode-btn" id="mode-auto" aria-pressed="true" onclick="setPhoneMode('auto')">AUTO</button>
+                <button type="button" class="mode-btn" id="mode-force-on" aria-pressed="false" onclick="setPhoneMode('force_on')">FORCE ON</button>
+                <button type="button" class="mode-btn" id="mode-force-off" aria-pressed="false" onclick="setPhoneMode('force_off')">FORCE OFF</button>
               </div>
             </div>
 
-            <div class="timer-card">
-              <div class="timer-top">
-                <span class="control-label">10-Minute Safety Timer</span>
-                <span id="timer-display" class="timer-readout">10:00</span>
-              </div>
-              <div class="progress-track" aria-hidden="true"><div id="timer-bar" class="progress-fill"></div></div>
-              <p id="timer-caption" class="control-hint">Timer stays full whenever motion is detected.</p>
-              <div class="timer-actions">
-                <button type="button" class="btn-secondary" id="speed-toggle" aria-pressed="false" onclick="toggleSpeed()">
-                  <i data-lucide="fast-forward" aria-hidden="true"></i>
-                  <span id="speed-label">Preview faster (60×)</span>
-                </button>
-                <button type="button" class="btn-secondary" onclick="jumpToEnd()">
-                  <span>Jump to 00:08 left</span>
-                </button>
-              </div>
+            <div class="side-box" style="background: linear-gradient(135deg, #eff6ff, #f0fdf4);">
+              <div class="side-title"><span>How the door &amp; sensor work together</span></div>
+              <p style="margin:0; font-size:0.84rem; color:#334155;">
+                As soon as a student opens the door and steps inside, the <strong>Corner PIR</strong> sees their movement right away and turns everything ON. When everyone leaves, it waits 10 minutes (in case someone comes right back), then switches all power OFF.
+              </p>
             </div>
+          </div>
+        </div>
 
-            <div class="status-list" aria-label="Hardware status readout">
-              <div class="status-row"><span class="status-key">PIR Motion Sensor</span><span id="status-pir" class="chip positive">Motion detected</span></div>
-              <div class="status-row"><span class="status-key">Relay Channel 1 (Lights)</span><span id="status-lights" class="chip positive">ON</span></div>
-              <div class="status-row"><span class="status-key">Relay Channel 2 (Ceiling Fans)</span><span id="status-fans" class="chip positive">ON</span></div>
-              <div class="status-row"><span class="status-key">Android Bluetooth App</span><span id="status-bt" class="chip neutral">AUTO Mode</span></div>
+        <!-- Live 4-Step Pipeline -->
+        <div class="pipeline-wrap">
+          <div class="pipeline-label">LIVE SIGNAL FLOW — STEP BY STEP:</div>
+          <div class="pipeline-grid">
+            <div class="pipe-card lit-green" id="pipe-1">
+              <div class="pipe-step">Step 1 · Sensor</div>
+              <div class="pipe-name">PIR Eyes</div>
+              <div class="pipe-state" id="pipe-1-state">Motion Detected!</div>
+            </div>
+            <div class="pipe-card lit-green" id="pipe-2">
+              <div class="pipe-step">Step 2 · Controller</div>
+              <div class="pipe-name">Arduino Brain</div>
+              <div class="pipe-state" id="pipe-2-state">Keeping Timer Full</div>
+            </div>
+            <div class="pipe-card lit-green" id="pipe-3">
+              <div class="pipe-step">Step 3 · Switch</div>
+              <div class="pipe-name">2-Channel Relay</div>
+              <div class="pipe-state" id="pipe-3-state">Power Switched ON</div>
+            </div>
+            <div class="pipe-card lit-green" id="pipe-4">
+              <div class="pipe-step">Step 4 · Classroom</div>
+              <div class="pipe-name">Lights &amp; Fans</div>
+              <div class="pipe-state" id="pipe-4-state">Running (240 W)</div>
             </div>
           </div>
         </div>
@@ -430,586 +606,639 @@
     </div>
   </section>
 
-  <!-- Band 3: Component Breakdown -->
-  <section class="band" id="components">
+  <!-- 4 HARDWARE PARTS -->
+  <section class="section" id="how-it-works">
     <div class="container">
-      <div class="headline-stack">
-        <span class="eyebrow">How it works inside</span>
-        <h2>Four simple parts, each with one clear job</h2>
-        <p class="lede">Think of the system as eyes, a brain, a safe light switch, and an optional phone remote. Click any step in the chain below to inspect its part.</p>
+      <div class="section-head">
+        <span class="section-tag">Inside The System</span>
+        <h2>Four simple hardware parts</h2>
+        <p>You only need four low-cost parts to automate an entire classroom.</p>
       </div>
-
-      <div class="flow-strip" role="group" aria-label="Signal flow steps">
-        <button type="button" class="flow-step" id="flow-pir" aria-pressed="true" onclick="highlightComponent('pir')">
-          <span class="flow-num">Step 1 · Eyes</span><span class="flow-title">PIR Sensor</span><span class="flow-sub">Spots human warmth &amp; movement</span>
-        </button>
-        <button type="button" class="flow-step" id="flow-arduino" aria-pressed="false" onclick="highlightComponent('arduino')">
-          <span class="flow-num">Step 2 · Brain</span><span class="flow-title">Arduino / ESP32</span><span class="flow-sub">Runs the 10-minute timer</span>
-        </button>
-        <button type="button" class="flow-step" id="flow-relay" aria-pressed="false" onclick="highlightComponent('relay')">
-          <span class="flow-num">Step 3 · Switch</span><span class="flow-title">2-Channel Relay</span><span class="flow-sub">Safely toggles mains power</span>
-        </button>
-        <button type="button" class="flow-step" id="flow-bluetooth" aria-pressed="false" onclick="highlightComponent('bluetooth')">
-          <span class="flow-num">Step 4 · Remote</span><span class="flow-title">Bluetooth Link</span><span class="flow-sub">Optional Android app control</span>
-        </button>
-      </div>
-
-      <div class="component-grid">
-        <article class="tile comp-card tile-interactive highlighted" id="card-pir" onclick="highlightComponent('pir')">
-          <div class="comp-head">
-            <div class="comp-icon"><i data-lucide="eye" aria-hidden="true"></i></div>
-            <div><span class="comp-role">The Eyes</span><h3 class="comp-name">PIR Motion Sensor</h3><span class="comp-part">HC-SR501 or AM312 Micro</span></div>
-          </div>
-          <p class="comp-desc">Instead of filming students with a camera, a Passive Infrared sensor quietly notices natural body heat moving across the room. It sends a simple "someone is here" signal whenever a student walks in or shifts at their desk.</p>
-          <div class="comp-fact"><strong>Power detail:</strong> Draws an ultra-low <strong>15 µA</strong> in standby, using practically zero electricity while waiting.</div>
+      <div class="cards-4">
+        <article class="hw-card">
+          <div class="hw-top"><div class="hw-badge c1"><i data-lucide="eye"></i></div><div><span class="hw-role">1. The Eyes</span><h3>PIR Motion Sensor</h3><span class="hw-part">HC-SR501 or AM312</span></div></div>
+          <p>Notices natural body heat moving across the classroom—no cameras, zero privacy concerns—and sends an instant detection signal.</p>
+          <div class="hw-chip"><strong>Standby power:</strong> Ultra-low <strong>15 µA</strong> while waiting</div>
         </article>
-
-        <article class="tile comp-card tile-interactive" id="card-arduino" onclick="highlightComponent('arduino')">
-          <div class="comp-head">
-            <div class="comp-icon"><i data-lucide="cpu" aria-hidden="true"></i></div>
-            <div><span class="comp-role">The Brain</span><h3 class="comp-name">Microcontroller</h3><span class="comp-part">Arduino Uno, Nano, or ESP32</span></div>
-          </div>
-          <p class="comp-desc">A small, low-cost circuit board that makes the decisions. Whenever the sensor spots motion, it resets a smooth 10-minute countdown without pausing or freezing—so it can still react immediately if a student enters or a phone command arrives.</p>
-          <div class="comp-fact"><strong>Smart timing:</strong> Uses a <strong>non-blocking 600,000 ms (10-minute)</strong> timer so quiet readers never sit in the dark.</div>
+        <article class="hw-card">
+          <div class="hw-top"><div class="hw-badge c2"><i data-lucide="cpu"></i></div><div><span class="hw-role">2. The Brain</span><h3>Microcontroller</h3><span class="hw-part">Arduino Uno / Nano / ESP32</span></div></div>
+          <p>Runs the smart <strong>10-minute (600,000 ms)</strong> countdown. Every time motion is detected, it resets smoothly without ever freezing.</p>
+          <div class="hw-chip"><strong>Smart code:</strong> Non-blocking timer never misses entry</div>
         </article>
-
-        <article class="tile comp-card tile-interactive" id="card-relay" onclick="highlightComponent('relay')">
-          <div class="comp-head">
-            <div class="comp-icon"><i data-lucide="toggle-right" aria-hidden="true"></i></div>
-            <div><span class="comp-role">The Safe Switch</span><h3 class="comp-name">2-Channel Relay Module</h3><span class="comp-part">5V Active LOW Mains Switch</span></div>
-          </div>
-          <p class="comp-desc">The Arduino runs on safe, tiny 5-volt power, while ceiling fans and lights run on high-voltage mains electricity. The relay sits safely between them like an automatic wall switch, turning Channel 1 (lights) and Channel 2 (fans) on or off.</p>
-          <div class="comp-fact"><strong>How it triggers:</strong> Uses an <strong>Active LOW</strong> control signal from the Arduino to click the electrical contacts shut.</div>
+        <article class="hw-card">
+          <div class="hw-top"><div class="hw-badge c3"><i data-lucide="toggle-right"></i></div><div><span class="hw-role">3. The Safe Switch</span><h3>2-Channel Relay</h3><span class="hw-part">5V Active LOW Relay</span></div></div>
+          <p>Safely connects the 5V microcontroller to mains electricity—switching Channel 1 (Lights) and Channel 2 (Ceiling Fans) cleanly.</p>
+          <div class="hw-chip"><strong>Safety:</strong> Keeps low-voltage logic isolated from mains</div>
         </article>
-
-        <article class="tile comp-card tile-interactive" id="card-bluetooth" onclick="highlightComponent('bluetooth')">
-          <div class="comp-head">
-            <div class="comp-icon"><i data-lucide="smartphone" aria-hidden="true"></i></div>
-            <div><span class="comp-role">The Wireless Remote</span><h3 class="comp-name">Bluetooth Module</h3><span class="comp-part">HC-05 or Built-in ESP32 Bluetooth</span></div>
-          </div>
-          <p class="comp-desc">Connects the classroom controller to a simple Android app without needing campus Wi-Fi. A lecturer or caretaker can check room status from the corridor and switch between <strong>AUTO</strong>, <strong>FORCE ON</strong>, or <strong>FORCE OFF</strong>.</p>
-          <div class="comp-fact"><strong>Built-in option:</strong> Choosing an <strong>ESP32</strong> board includes Bluetooth right on the chip, reducing wiring even further.</div>
+        <article class="hw-card">
+          <div class="hw-top"><div class="hw-badge c4"><i data-lucide="smartphone"></i></div><div><span class="hw-role">4. Phone Remote</span><h3>Bluetooth Module</h3><span class="hw-part">HC-05 or ESP32 Bluetooth</span></div></div>
+          <p>Connects to an Android app without campus Wi-Fi so staff can check status and toggle AUTO, FORCE ON, or FORCE OFF.</p>
+          <div class="hw-chip"><strong>Tip:</strong> ESP32 includes Bluetooth built right into the chip</div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- Band 4: Energy Savings Explorer -->
-  <section class="band alt" id="savings">
-    <div class="container energy-wrapper">
-      <div class="headline-stack">
-        <span class="eyebrow">Measured impact</span>
-        <h2>Why hardware pays for itself in just 103 days</h2>
-        <p class="lede">Leaving lights and fans running between lectures wastes up to four-fifths of daily classroom electricity. Explore how cutting empty-room hours transforms daily energy use.</p>
+  <!-- ENERGY SAVINGS CALCULATOR -->
+  <section class="section" id="savings">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">Energy Calculator</span>
+        <h2>See how much electricity your classroom saves</h2>
+        <p>Choose a schedule or drag the sliders to see how cutting empty-room waste reduces daily power usage.</p>
       </div>
-
-      <div class="tile">
+      <div class="glass-panel">
         <div class="energy-grid">
-          <div class="sim-controls">
-            <div class="control-group">
-              <span class="control-label">Compare a typical college day</span>
-              <div class="preset-row" role="group" aria-label="Classroom day presets">
-                <button type="button" class="preset-btn" id="preset-typical" aria-pressed="true" onclick="applyPreset(7, 2, 'preset-typical')">Typical day (77.78%)</button>
-                <button type="button" class="preset-btn" id="preset-busy" aria-pressed="false" onclick="applyPreset(7, 3, 'preset-busy')">Busy timetable (70%)</button>
-                <button type="button" class="preset-btn" id="preset-light" aria-pressed="false" onclick="applyPreset(8, 2, 'preset-light')">Exam day (80%)</button>
-              </div>
+          <div>
+            <div class="preset-group">
+              <button type="button" class="preset-pill" id="pre-typ" aria-pressed="true" onclick="applyPreset(7, 2)">Typical Day (77.78%)</button>
+              <button type="button" class="preset-pill" id="pre-busy" aria-pressed="false" onclick="applyPreset(7, 3)">Busy Schedule (70%)</button>
+              <button type="button" class="preset-pill" id="pre-exam" aria-pressed="false" onclick="applyPreset(8, 2)">Exam Day (80%)</button>
             </div>
-
-            <div class="slider-field">
-              <div class="slider-head">
-                <label for="empty-hours-slider" class="control-label">Empty hours left ON without automation</label>
-                <span id="empty-hours-val" class="slider-val">7 hrs / day</span>
-              </div>
-              <input type="range" id="empty-hours-slider" min="1" max="10" step="1" value="7" oninput="updateEnergyChart(this.value)">
-              <p class="control-hint">Adjust how many hours an empty room normally stays switched on across a college day.</p>
+            <div class="slider-box">
+              <div class="slider-top"><label for="sl-empty">Empty hours left ON without automation</label><span class="slider-num" id="val-empty">7 hrs / day</span></div>
+              <input type="range" id="sl-empty" min="1" max="10" value="7" oninput="updateSliders()">
             </div>
-
-            <div class="energy-metrics">
-              <div class="mini-stat"><div class="mini-stat-label">Estimated energy saved</div><div id="calc-savings" class="mini-stat-val">77.78%</div></div>
-              <div class="mini-stat"><div class="mini-stat-label">Report payback benchmark</div><div class="mini-stat-val">103 days</div></div>
+            <div class="slider-box">
+              <div class="slider-top"><label for="sl-active">Actual teaching hours per day</label><span class="slider-num" id="val-active">2 hrs / day</span></div>
+              <input type="range" id="sl-active" min="1" max="8" value="2" oninput="updateSliders()">
             </div>
-
-            <p id="energy-summary" class="control-hint">
-              With 2 active teaching hours and 7 wasted hours eliminated, PIR automation trims daily power use by 77.78%—matching the technical report benchmark.
-            </p>
+            <div class="stat-pair">
+              <div class="stat-box"><span>Energy Saved</span><strong id="out-pct">77.78%</strong></div>
+              <div class="stat-box"><span>Hardware Payback</span><strong style="color:var(--blue)">103 Days</strong></div>
+            </div>
+            <p id="out-summary" style="margin:0.85rem 0 0; font-size:0.88rem; color:var(--ink-muted);"></p>
           </div>
-
-          <div class="chart-box" id="chart-container">
-            <canvas id="energyChart" aria-label="Bar chart comparing electricity use hours with and without PIR automation"></canvas>
-          </div>
+          <div class="chart-wrap" id="chart-wrap"><canvas id="energyChart" aria-label="Classroom electricity hours comparison chart"></canvas></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Band 5: Placement Rules & Step-by-Step Checklist -->
-  <section class="band" id="installation">
+  <!-- PLACEMENT & 5-STEP CHECKLIST -->
+  <section class="section" id="setup">
     <div class="container">
-      <div class="headline-stack">
-        <span class="eyebrow">Installation &amp; placement</span>
-        <h2>Where to fit sensors—and how to set up in five steps</h2>
-        <p class="lede">Good sensor placement matters just as much as the wiring. Follow three golden positioning rules first, then tick off each installation step below.</p>
+      <div class="section-head">
+        <span class="section-tag">Setup &amp; Placement</span>
+        <h2>Where to mount sensors &amp; 5-step checklist</h2>
+        <p>Follow these three placement rules so sensors detect every student accurately.</p>
+      </div>
+      <div class="place-grid">
+        <div class="place-card">
+          <div class="place-svg"><svg viewBox="0 0 260 140" aria-hidden="true"><rect x="10" y="10" width="240" height="120" rx="8" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><path d="M 28 130 A 34 34 0 0 1 62 96" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M 235 22 L 42 124 L 18 72 Z" fill="rgba(37,99,235,0.14)" stroke="rgba(37,99,235,0.45)" stroke-width="1.5"/><circle cx="235" cy="22" r="7" fill="#2563eb"/><circle cx="52" cy="112" r="6" fill="#f97316"/></svg></div>
+          <h3>1. Mount opposite the door</h3>
+          <p>Place one sensor in the opposite corner facing the doorway so anyone walking in triggers lights right away.</p>
+        </div>
+        <div class="place-card">
+          <div class="place-svg"><svg viewBox="0 0 260 140" aria-hidden="true"><rect x="10" y="10" width="240" height="120" rx="8" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><circle cx="130" cy="72" r="50" fill="rgba(16,185,129,0.14)" stroke="rgba(16,185,129,0.5)" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="64" y="50" width="46" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1"/><rect x="150" y="50" width="46" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1"/><rect x="64" y="84" width="46" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1"/><rect x="150" y="84" width="46" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1"/><circle cx="130" cy="24" r="7" fill="#10b981"/></svg></div>
+          <h3>2. Cover student desks</h3>
+          <p>Add a sensor directly over seating rows so small hand movements keep resetting the 10-minute timer.</p>
+        </div>
+        <div class="place-card">
+          <div class="place-svg"><svg viewBox="0 0 260 140" aria-hidden="true"><rect x="10" y="10" width="240" height="120" rx="8" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><rect x="166" y="12" width="64" height="12" rx="3" fill="#ea580c"/><path d="M 176 30 Q 186 48 176 66 M 198 30 Q 208 48 198 66 M 220 30 Q 230 48 220 66" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/><path d="M 28 26 L 122 118 L 28 118 Z" fill="rgba(37,99,235,0.14)" stroke="rgba(37,99,235,0.45)" stroke-width="1.5"/><circle cx="28" cy="26" r="7" fill="#2563eb"/><text x="198" y="86" text-anchor="middle" fill="#ea580c" font-family="Inter, sans-serif" font-size="11" font-weight="700">Avoid AC vents</text></svg></div>
+          <h3>3. Avoid AC vents &amp; sun</h3>
+          <p>Keep sensors pointed away from air-conditioning drafts and sunny windows to avoid false triggers.</p>
+        </div>
       </div>
 
-      <div class="placement-grid">
-        <article class="tile placement-card">
-          <div class="placement-diagram">
-            <svg viewBox="0 0 260 150" aria-hidden="true">
-              <rect x="12" y="12" width="236" height="126" rx="8" fill="var(--room-floor)" stroke="var(--room-wall)" stroke-width="2.5" />
-              <line x1="28" y1="138" x2="68" y2="138" stroke="var(--room-floor)" stroke-width="4" />
-              <path d="M 28 138 A 36 36 0 0 1 64 102" fill="none" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="4 3" />
-              <path d="M 236 24 L 40 132 L 18 76 Z" fill="var(--sensor-beam)" stroke="var(--sensor-beam-stroke)" stroke-width="1.5" />
-              <circle cx="236" cy="24" r="7" fill="var(--primary)" />
-              <circle cx="52" cy="120" r="6" fill="var(--secondary)" />
-            </svg>
-          </div>
-          <h3>1. Mount diagonally from the door</h3>
-          <p>Fit one sensor in the opposite corner facing the entrance. Anyone walking in crosses multiple invisible beams right away, triggering the lights instantly.</p>
-        </article>
-
-        <article class="tile placement-card">
-          <div class="placement-diagram">
-            <svg viewBox="0 0 260 150" aria-hidden="true">
-              <rect x="12" y="12" width="236" height="126" rx="8" fill="var(--room-floor)" stroke="var(--room-wall)" stroke-width="2.5" />
-              <circle cx="130" cy="75" r="54" fill="var(--sensor-beam)" stroke="var(--sensor-beam-stroke)" stroke-width="1.5" stroke-dasharray="4 3" />
-              <rect x="64" y="54" width="46" height="24" rx="4" fill="var(--desk-fill)" stroke="var(--desk-stroke)" />
-              <rect x="150" y="54" width="46" height="24" rx="4" fill="var(--desk-fill)" stroke="var(--desk-stroke)" />
-              <rect x="64" y="92" width="46" height="24" rx="4" fill="var(--desk-fill)" stroke="var(--desk-stroke)" />
-              <rect x="150" y="92" width="46" height="24" rx="4" fill="var(--desk-fill)" stroke="var(--desk-stroke)" />
-              <circle cx="130" cy="26" r="7" fill="var(--primary)" />
-            </svg>
-          </div>
-          <h3>2. Cover the student desks</h3>
-          <p>Place a sensor directly above seating rows so gentle hand movements—like writing notes or typing—keep resetting the 10-minute timer smoothly.</p>
-        </article>
-
-        <article class="tile placement-card">
-          <div class="placement-diagram">
-            <svg viewBox="0 0 260 150" aria-hidden="true">
-              <rect x="12" y="12" width="236" height="126" rx="8" fill="var(--room-floor)" stroke="var(--room-wall)" stroke-width="2.5" />
-              <rect x="166" y="14" width="64" height="12" rx="3" fill="var(--warning)" />
-              <path d="M 176 32 Q 186 52 176 72 M 198 32 Q 208 52 198 72 M 220 32 Q 230 52 220 72" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round" />
-              <path d="M 28 28 L 128 124 L 28 124 Z" fill="var(--sensor-beam)" stroke="var(--sensor-beam-stroke)" stroke-width="1.5" />
-              <circle cx="28" cy="28" r="7" fill="var(--primary)" />
-              <text x="198" y="92" text-anchor="middle" fill="var(--warning)" font-family="Inter, sans-serif" font-size="11" font-weight="600">Keep clear</text>
-            </svg>
-          </div>
-          <h3>3. Avoid air-con vents and sunlight</h3>
-          <p>Never point sensors directly at air-conditioning vents or sunny windows. Sudden bursts of warm or cool air can trick the sensor into false triggers.</p>
-        </article>
-      </div>
-
-      <div class="checklist-panel">
-        <div class="checklist-header">
-          <h3>Step-by-step installation checklist</h3>
-          <span id="checklist-progress" class="chip">0 of 5 completed</span>
+      <div class="glass-panel check-panel">
+        <div class="check-head"><h3>5-Step Installation Checklist</h3><span id="check-badge" class="hud-pill off">0 of 5 Done</span></div>
+        <div class="check-list">
+          <label class="check-item" for="c1"><input type="checkbox" id="c1" onchange="toggleCheck(1, this.checked)"><div><span class="check-title">1. Gather the 4 parts</span><p class="check-desc">Arduino (Uno/Nano/ESP32), PIR sensor (HC-SR501 or AM312), 5V 2-channel relay, and optional HC-05 Bluetooth.</p></div></label>
+          <label class="check-item" for="c2"><input type="checkbox" id="c2" onchange="toggleCheck(2, this.checked)"><div><span class="check-title">2. Wire sensor &amp; relay inputs</span><p class="check-desc">Connect the PIR sensor and Bluetooth link to Arduino 5V/signal pins, then connect Channel 1 (Lights) and Channel 2 (Fans).</p></div></label>
+          <label class="check-item" for="c3"><input type="checkbox" id="c3" onchange="toggleCheck(3, this.checked)"><div><span class="check-title">3. Connect classroom mains safely</span><p class="check-desc">With the main power breaker OFF, have a qualified technician wire lights and fans through the relay terminals.</p></div></label>
+          <label class="check-item" for="c4"><input type="checkbox" id="c4" onchange="toggleCheck(4, this.checked)"><div><span class="check-title">4. Mount sensors cleanly</span><p class="check-desc">Place sensors in the corner facing the door and above desks, clear of AC vents and direct sunlight.</p></div></label>
+          <label class="check-item" for="c5"><input type="checkbox" id="c5" onchange="toggleCheck(5, this.checked)"><div><span class="check-title">5. Test AUTO mode &amp; shut-off timer</span><p class="check-desc">Walk in to verify automatic ON, check FORCE ON/OFF via Bluetooth app, and verify automatic OFF after 10 minutes.</p></div></label>
         </div>
-
-        <div class="step-list" id="step-list">
-          <label class="step-item" for="step-1">
-            <input type="checkbox" class="step-check" id="step-1" onchange="toggleStep(1, this.checked)">
-            <span class="step-num-pill">1</span>
-            <div class="step-content"><span class="step-title">Gather the four core parts</span><p class="step-desc">Lay out your Arduino (Uno, Nano, or ESP32), PIR sensor (HC-SR501 or AM312), 5V 2-channel relay module, and optional HC-05 Bluetooth chip.</p></div>
-          </label>
-          <label class="step-item" for="step-2">
-            <input type="checkbox" class="step-check" id="step-2" onchange="toggleStep(2, this.checked)">
-            <span class="step-num-pill">2</span>
-            <div class="step-content"><span class="step-title">Wire the low-voltage sensor and relay</span><p class="step-desc">Connect the PIR sensor and Bluetooth link to the Arduino 5V and signal pins, then link Channel 1 (lights) and Channel 2 (fans) to the relay inputs.</p></div>
-          </label>
-          <label class="step-item" for="step-3">
-            <input type="checkbox" class="step-check" id="step-3" onchange="toggleStep(3, this.checked)">
-            <span class="step-num-pill">3</span>
-            <div class="step-content"><span class="step-title">Connect mains lighting and fans safely</span><p class="step-desc">With the room's main breaker switched off, have a qualified technician wire the classroom light and fan circuits through the 2-channel relay switch terminals.</p></div>
-          </label>
-          <label class="step-item" for="step-4">
-            <input type="checkbox" class="step-check" id="step-4" onchange="toggleStep(4, this.checked)">
-            <span class="step-num-pill">4</span>
-            <div class="step-content"><span class="step-title">Mount sensors in corners and above desks</span><p class="step-desc">Fix the PIR enclosures diagonally opposite the doorway and directly over seating rows, clear of air-conditioning drafts and direct sunlight.</p></div>
-          </label>
-          <label class="step-item" for="step-5">
-            <input type="checkbox" class="step-check" id="step-5" onchange="toggleStep(5, this.checked)">
-            <span class="step-num-pill">5</span>
-            <div class="step-content"><span class="step-title">Test AUTO mode, overrides, and the 10-minute timer</span><p class="step-desc">Walk in to confirm lights and fans turn on in AUTO mode, verify FORCE ON and FORCE OFF via the Android Bluetooth app, and check the 10-minute shut-off.</p></div>
-          </label>
-        </div>
-
-        <div class="checklist-footer">
-          <span id="checklist-status-msg" class="checklist-note">Tick each step as you prepare your classroom installation.</span>
-          <button type="button" class="btn-secondary" id="reset-checklist-btn" onclick="resetChecklist(this)">Reset checklist</button>
+        <div class="check-foot">
+          <span id="check-msg" style="font-size:0.86rem; color:var(--ink-muted)">Tick each step as you prepare—your progress saves automatically.</span>
+          <button type="button" class="mini-btn" onclick="resetChecks(this)">Reset Checklist</button>
         </div>
       </div>
     </div>
   </section>
 
-  <footer class="band alt">
+  <footer>
     <div class="container">
-      <p class="source-note">
-        Grounded in the <strong>PIR Classroom Automation Technical Report</strong>: 70%–80% energy savings (77.78% typical), 103-day (~3.4-month) payback period, 10-minute (600,000 ms) non-blocking timer, HC-SR501 / AM312 15 µA standby PIR sensors, 5V 2-channel Active LOW relay, and HC-05 / ESP32 Bluetooth remote control.
-      </p>
+      <strong>PIR Smart Classroom Automation</strong> — 70%–80% Energy Savings (77.78% typical) · 103-Day Payback · 10-Minute (600,000 ms) Non-Blocking Timer · HC-SR501 / AM312 (15 µA standby) · 5V 2-Channel Active LOW Relay · HC-05 / ESP32 Bluetooth.
     </div>
   </footer>
 
   <script>
-    const STORAGE_KEY = 'pir-classroom-guide-v1';
-    const TOTAL_SECONDS = 600;
+    const STORAGE_KEY = 'pir-smart-classroom-v3';
+    const FULL_TIME = 600;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
 
-    let simState = {
-      activity: 'moving',
-      mode: 'auto',
-      secondsLeft: TOTAL_SECONDS,
-      fastMode: false,
-      activeComponent: 'pir',
-      emptyHours: 7,
-      activeHours: 2,
-      activePresetId: 'preset-typical',
-      completedSteps: []
+    // 4 Realistic Student Paths (Corridor -> Door -> Aisle -> Desk Seats)
+    const STUDENT_DEFS = [
+      { id: 0, shirt: '#2563eb', hair: '#1e293b', enterPath: [[86,396],[86,326],[188,326],[188,194]], seat: [188, 194] },
+      { id: 1, shirt: '#10b981', hair: '#451a03', enterPath: [[86,396],[86,326],[188,326],[188,294]], seat: [188, 294] },
+      { id: 2, shirt: '#f43f5e', hair: '#0f172a', enterPath: [[86,396],[86,326],[300,326],[300,194],[412,194]], seat: [412, 194] },
+      { id: 3, shirt: '#8b5cf6', hair: '#3f2c22', enterPath: [[86,396],[86,326],[300,326],[412,326],[412,294]], seat: [412, 294] }
+    ];
+
+    let students = STUDENT_DEFS.map(d => ({
+      ...d, x: d.seat[0], y: d.seat[1], path: [], wpIndex: 0, delay: 0, visible: true, walking: false, trail: []
+    }));
+
+    let state = {
+      phase: 'seated',      // 'entering' | 'seated' | 'quiet' | 'leaving' | 'empty'
+      btnTab: 'occupied',   // 'occupied' | 'quiet' | 'empty'
+      phoneMode: 'auto',
+      secondsLeft: FULL_TIME,
+      demoSpeed: true,
+      emptyHrs: 7,
+      activeHrs: 2,
+      checks: []
     };
 
-    let simIntervalId = null;
-    let resetArmTimerId = null;
-    let energyChartInstance = null;
+    let timerLoopId = null, animFrameId = null, lastFrameTs = 0, resetArmId = null, chart = null;
+    let trailSampleTick = 0;
 
-    function getCssToken(name) {
-      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    function fmtClock(s) {
+      const n = Math.max(0, Math.round(s));
+      return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
     }
 
-    function formatTime(secs) {
-      const clamped = Math.max(0, Math.floor(secs));
-      const m = String(Math.floor(clamped / 60)).padStart(2, '0');
-      const s = String(clamped % 60).padStart(2, '0');
-      return `${m}:${s}`;
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ emptyHrs: state.emptyHrs, activeHrs: state.activeHrs, checks: state.checks })); } catch (e) {}
     }
 
-    function persistState() {
-      const payload = {
-        activity: simState.activity,
-        mode: simState.mode,
-        emptyHours: simState.emptyHours,
-        activeHours: simState.activeHours,
-        activePresetId: simState.activePresetId,
-        completedSteps: simState.completedSteps
-      };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
-    }
-
-    function loadSavedState() {
+    function loadLocal() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (!saved) return;
-        if (['moving', 'quiet', 'empty'].includes(saved.activity)) simState.activity = saved.activity;
-        if (['auto', 'force_on', 'force_off'].includes(saved.mode)) simState.mode = saved.mode;
-        if (typeof saved.emptyHours === 'number') simState.emptyHours = saved.emptyHours;
-        if (typeof saved.activeHours === 'number') simState.activeHours = saved.activeHours;
-        if (typeof saved.activePresetId === 'string') simState.activePresetId = saved.activePresetId;
-        if (Array.isArray(saved.completedSteps)) simState.completedSteps = saved.completedSteps;
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!d) return;
+        if (d.emptyHrs >= 1 && d.emptyHrs <= 10) state.emptyHrs = Number(d.emptyHrs);
+        if (d.activeHrs >= 1 && d.activeHrs <= 8) state.activeHrs = Number(d.activeHrs);
+        if (Array.isArray(d.checks)) state.checks = d.checks;
       } catch (e) {}
     }
 
-    function syncSpeedButton() {
-      const label = document.getElementById('speed-label');
-      const btn = document.getElementById('speed-toggle');
-      if (label) label.textContent = simState.fastMode ? 'Normal speed (1×)' : 'Preview faster (60×)';
-      if (btn) btn.setAttribute('aria-pressed', String(simState.fastMode));
+    function countStudentsInside() {
+      return students.filter(s => s.visible && s.y < 360).length;
     }
 
-    function updateSimulatorUI() {
-      const isMoving = simState.activity === 'moving';
-      const isEmpty = simState.activity === 'empty';
-      const appliancesOn = simState.mode === 'force_on' ? true : simState.mode === 'force_off' ? false : (isMoving || simState.secondsLeft > 0);
+    function isAnyMovingInside() {
+      return students.some(s => s.visible && s.walking && s.y < 362);
+    }
 
-      const actIds = { moving: 'act-moving', quiet: 'act-quiet', empty: 'act-empty' };
-      Object.keys(actIds).forEach(function (k) {
-        const el = document.getElementById(actIds[k]);
-        if (el) el.setAttribute('aria-pressed', String(simState.activity === k));
+    function setDoorOpen(open) {
+      const door = document.getElementById('door-pivot');
+      if (door) door.style.transform = open ? 'rotate(-75deg)' : 'rotate(0deg)';
+    }
+
+    function renderStudentsAndTrails() {
+      const layer = document.getElementById('svg-students-layer');
+      const trailsLayer = document.getElementById('svg-trails');
+      if (!layer || !trailsLayer) return;
+
+      // Render subtle footsteps/motion trails
+      trailsLayer.innerHTML = '';
+      students.forEach(s => {
+        if (s.trail.length > 1) {
+          const pts = s.trail.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+          const poly = document.createElementNS(SVG_NS, 'polyline');
+          poly.setAttribute('points', pts);
+          poly.setAttribute('fill', 'none');
+          poly.setAttribute('stroke', state.phase === 'leaving' ? '#3b82f6' : '#10b981');
+          poly.setAttribute('stroke-width', '2.5');
+          poly.setAttribute('stroke-dasharray', '5 5');
+          poly.setAttribute('stroke-opacity', '0.55');
+          trailsLayer.appendChild(poly);
+        }
+        s.trail.forEach((p, idx) => {
+          const dot = document.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('cx', p[0].toFixed(1));
+          dot.setAttribute('cy', p[1].toFixed(1));
+          dot.setAttribute('r', '2.6');
+          dot.setAttribute('fill', state.phase === 'leaving' ? '#2563eb' : '#059669');
+          dot.setAttribute('opacity', ((idx + 1) / s.trail.length * 0.55).toFixed(2));
+          trailsLayer.appendChild(dot);
+        });
       });
 
-      const modeIds = { auto: 'mode-auto', force_on: 'mode-on', force_off: 'mode-off' };
-      Object.keys(modeIds).forEach(function (k) {
-        const el = document.getElementById(modeIds[k]);
-        if (el) el.setAttribute('aria-pressed', String(simState.mode === k));
+      // Render detailed top-down students (shoulders + head + hair + motion ring)
+      layer.innerHTML = '';
+      students.forEach(s => {
+        if (!s.visible) return;
+        const g = document.createElementNS(SVG_NS, 'g');
+        const bob = s.walking ? Math.sin(performance.now() * 0.018 + s.id) * 2.2 : 0;
+        g.setAttribute('transform', `translate(${s.x.toFixed(1)}, ${(s.y + bob).toFixed(1)})`);
+
+        if (s.walking) {
+          const ring = document.createElementNS(SVG_NS, 'circle');
+          ring.setAttribute('r', '18');
+          ring.setAttribute('fill', 'none');
+          ring.setAttribute('stroke', state.phase === 'leaving' ? '#3b82f6' : '#10b981');
+          ring.setAttribute('stroke-width', '1.8');
+          ring.setAttribute('stroke-dasharray', '4 3');
+          g.appendChild(ring);
+        }
+
+        const shoulders = document.createElementNS(SVG_NS, 'ellipse');
+        shoulders.setAttribute('cx', '0');
+        shoulders.setAttribute('cy', '2');
+        shoulders.setAttribute('rx', '13');
+        shoulders.setAttribute('ry', '8.5');
+        shoulders.setAttribute('fill', s.shirt);
+        shoulders.setAttribute('stroke', '#ffffff');
+        shoulders.setAttribute('stroke-width', '1.5');
+        g.appendChild(shoulders);
+
+        const head = document.createElementNS(SVG_NS, 'circle');
+        head.setAttribute('cx', '0');
+        head.setAttribute('cy', '0');
+        head.setAttribute('r', '7.2');
+        head.setAttribute('fill', '#f5cba7');
+        head.setAttribute('stroke', '#1e293b');
+        head.setAttribute('stroke-width', '1');
+        g.appendChild(head);
+
+        const hair = document.createElementNS(SVG_NS, 'path');
+        hair.setAttribute('d', 'M -7 0 A 7 7 0 0 1 7 0 Q 0 -3 -7 0 Z');
+        hair.setAttribute('fill', s.hair);
+        g.appendChild(hair);
+
+        layer.appendChild(g);
       });
+    }
 
-      const studentsGroup = document.getElementById('students-group');
-      const movingStudent = document.getElementById('moving-student');
-      if (studentsGroup) studentsGroup.style.display = isEmpty ? 'none' : 'block';
-      if (movingStudent) movingStudent.style.display = isMoving ? 'block' : 'none';
+    function stepAnimation(ts) {
+      if (!lastFrameTs) lastFrameTs = ts;
+      const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
+      lastFrameTs = ts;
 
-      ['beam-corner', 'beam-desk'].forEach(function (id) {
-        const beam = document.getElementById(id);
-        if (!beam) return;
-        beam.setAttribute('fill', isMoving ? 'var(--sensor-beam)' : 'var(--sensor-idle)');
-        beam.setAttribute('stroke', isMoving ? 'var(--sensor-beam-stroke)' : 'var(--outline)');
-        beam.classList.toggle('beam-active', isMoving);
-      });
+      let anyActive = false;
+      trailSampleTick++;
 
-      ['light-left', 'light-right'].forEach(function (id) {
-        const light = document.getElementById(id);
-        if (!light) return;
-        const circles = light.querySelectorAll('circle');
-        if (circles.length >= 2) {
-          circles[0].setAttribute('fill', appliancesOn ? 'var(--lamp-glow)' : 'transparent');
-          circles[1].setAttribute('fill', appliancesOn ? 'var(--lamp-on)' : 'var(--lamp-off)');
+      students.forEach(s => {
+        if (!s.walking) return;
+        anyActive = true;
+        if (s.delay > 0) {
+          s.delay -= dt;
+          return;
+        }
+        const target = s.path[s.wpIndex];
+        if (!target) {
+          s.walking = false;
+          if (state.phase === 'leaving') s.visible = false;
+          return;
+        }
+        const dx = target[0] - s.x;
+        const dy = target[1] - s.y;
+        const dist = Math.hypot(dx, dy);
+        const speed = 155; // px per sec
+
+        if (dist <= speed * dt) {
+          s.x = target[0];
+          s.y = target[1];
+          s.wpIndex++;
+          if (s.wpIndex >= s.path.length) {
+            s.walking = false;
+            if (state.phase === 'leaving') s.visible = false;
+          }
+        } else {
+          s.x += (dx / dist) * speed * dt;
+          s.y += (dy / dist) * speed * dt;
+        }
+
+        if (trailSampleTick % 5 === 0 && s.y < 365) {
+          s.trail.push([s.x, s.y]);
+          if (s.trail.length > 14) s.trail.shift();
         }
       });
 
-      const fanBlades = document.getElementById('fan-blades');
-      if (fanBlades) fanBlades.classList.toggle('spinning', appliancesOn);
-
-      const simBadge = document.getElementById('sim-badge');
-      if (simBadge) {
-        simBadge.textContent = appliancesOn ? 'Lights & Fans ON' : 'Lights & Fans OFF';
-        simBadge.className = appliancesOn ? 'chip positive' : 'chip neutral';
-      }
-
-      const statusPir = document.getElementById('status-pir');
-      if (statusPir) {
-        statusPir.textContent = isMoving ? 'Motion detected' : 'Standby (15 µA)';
-        statusPir.className = isMoving ? 'chip positive' : 'chip neutral';
-      }
-
-      ['status-lights', 'status-fans'].forEach(function (id) {
-        const chip = document.getElementById(id);
-        if (!chip) return;
-        chip.textContent = appliancesOn ? 'ON' : 'OFF';
-        chip.className = appliancesOn ? 'chip positive' : 'chip neutral';
-      });
-
-      const statusBt = document.getElementById('status-bt');
-      if (statusBt) {
-        statusBt.textContent = simState.mode === 'auto' ? 'AUTO Mode' : simState.mode === 'force_on' ? 'FORCE ON Override' : 'FORCE OFF Override';
-        statusBt.className = simState.mode === 'auto' ? 'chip neutral' : 'chip warning';
-      }
-
-      const timerDisplay = document.getElementById('timer-display');
-      const timerBar = document.getElementById('timer-bar');
-      const timerCaption = document.getElementById('timer-caption');
-      if (timerDisplay) timerDisplay.textContent = formatTime(simState.secondsLeft);
-      if (timerBar) {
-        timerBar.style.width = `${(simState.secondsLeft / TOTAL_SECONDS) * 100}%`;
-        timerBar.style.backgroundColor = simState.secondsLeft === 0 ? 'var(--data-context)' : 'var(--primary)';
-      }
-      if (timerCaption) {
-        if (simState.mode === 'force_on') timerCaption.textContent = 'Manual override keeps lights and fans ON regardless of timer.';
-        else if (simState.mode === 'force_off') timerCaption.textContent = 'Manual override forces lights and fans OFF straight away.';
-        else if (isMoving) timerCaption.textContent = 'Motion resets the 10-minute timer to 10:00 continuously.';
-        else if (simState.secondsLeft > 0) timerCaption.textContent = `Counting down (${simState.fastMode ? '60× preview' : 'real-time'})—appliances remain ON until 00:00.`;
-        else timerCaption.textContent = '10 minutes elapsed with no movement—select "Moving around" to re-trigger.';
-      }
-
-      const note = document.getElementById('sim-explanation');
-      if (note) {
-        if (simState.mode === 'force_on') note.textContent = 'FORCE ON is active via the Bluetooth app. Lights and ceiling fans stay on continuously for special events or maintenance, even if the room is empty.';
-        else if (simState.mode === 'force_off') note.textContent = 'FORCE OFF is active via the Bluetooth app. Everything switches off straight away—handy when locking up the building at the end of the day.';
-        else if (isMoving) note.textContent = 'Students are moving around the room. The PIR sensor detects body warmth crossing its beams and keeps the 10-minute timer topped up at 10:00.';
-        else if (simState.activity === 'quiet' && simState.secondsLeft > 0) note.textContent = 'Students are sitting quietly reading or writing an exam. Even without large movement, the 10-minute safety delay keeps lights and fans steadily on without flickering.';
-        else if (simState.secondsLeft > 0) note.textContent = `The classroom is now empty. The non-blocking timer is counting down the final ${formatTime(simState.secondsLeft)} before turning off the relay safely.`;
-        else note.textContent = 'Room vacant for 10 full minutes. The Arduino sends a signal to the 2-channel relay to switch off both lights and fans, while the PIR sensor waits on just 15 µA.';
-      }
-    }
-
-    function setActivity(activity) {
-      simState.activity = activity;
-      if (activity === 'moving') simState.secondsLeft = TOTAL_SECONDS;
-      updateSimulatorUI();
-      persistState();
-    }
-
-    function setMode(mode) {
-      simState.mode = mode;
-      updateSimulatorUI();
-      persistState();
-    }
-
-    function toggleSpeed() {
-      simState.fastMode = !simState.fastMode;
-      syncSpeedButton();
-      startSimulationLoop();
-      updateSimulatorUI();
-    }
-
-    function jumpToEnd() {
-      simState.mode = 'auto';
-      if (simState.activity === 'moving') simState.activity = 'empty';
-      simState.fastMode = false;
-      simState.secondsLeft = 8;
-      syncSpeedButton();
-      startSimulationLoop();
-      updateSimulatorUI();
-      persistState();
-    }
-
-    function startSimulationLoop() {
-      if (simIntervalId) clearInterval(simIntervalId);
-      const tickMs = simState.fastMode ? 250 : 1000;
-      const step = simState.fastMode ? 15 : 1;
-      simIntervalId = setInterval(function () {
-        if (simState.mode === 'auto') {
-          if (simState.activity === 'moving') simState.secondsLeft = TOTAL_SECONDS;
-          else if (simState.secondsLeft > 0) simState.secondsLeft = Math.max(0, simState.secondsLeft - step);
-          updateSimulatorUI();
+      if (anyActive) {
+        if (isAnyMovingInside() && state.phoneMode === 'auto') {
+          state.secondsLeft = FULL_TIME;
         }
-      }, tickMs);
+        renderStudentsAndTrails();
+        renderUI();
+        animFrameId = requestAnimationFrame(stepAnimation);
+      } else {
+        if (state.phase === 'entering') {
+          state.phase = 'seated';
+          setDoorOpen(false);
+          students.forEach(s => { s.trail = []; });
+        } else if (state.phase === 'leaving') {
+          state.phase = 'empty';
+          setDoorOpen(false);
+          students.forEach(s => { s.trail = []; s.visible = false; });
+        }
+        renderStudentsAndTrails();
+        renderUI();
+      }
     }
 
-    function highlightComponent(key) {
-      simState.activeComponent = key;
-      ['pir', 'arduino', 'relay', 'bluetooth'].forEach(function (k) {
-        document.getElementById(`flow-${k}`)?.setAttribute('aria-pressed', String(k === key));
-        document.getElementById(`card-${k}`)?.classList.toggle('highlighted', k === key);
+    function triggerScenario(action) {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      state.phoneMode = 'auto';
+
+      if (action === 'enter') {
+        state.btnTab = 'occupied';
+        state.phase = 'entering';
+        state.secondsLeft = FULL_TIME;
+        setDoorOpen(true);
+        students.forEach((s, idx) => {
+          s.x = s.enterPath[0][0];
+          s.y = s.enterPath[0][1];
+          s.path = s.enterPath.slice(1);
+          s.wpIndex = 0;
+          s.delay = idx * 0.35;
+          s.visible = true;
+          s.walking = true;
+          s.trail = [];
+        });
+        lastFrameTs = 0;
+        animFrameId = requestAnimationFrame(stepAnimation);
+      } else if (action === 'quiet') {
+        state.btnTab = 'quiet';
+        state.phase = 'quiet';
+        state.secondsLeft = FULL_TIME;
+        setDoorOpen(false);
+        students.forEach(s => {
+          s.x = s.seat[0]; s.y = s.seat[1];
+          s.walking = false; s.visible = true; s.trail = [];
+        });
+        renderStudentsAndTrails();
+      } else if (action === 'leave') {
+        state.btnTab = 'empty';
+        state.phase = 'leaving';
+        state.secondsLeft = FULL_TIME;
+        // Start students inside at their desks so you always see them leave the room!
+        students.forEach((s, idx) => {
+          s.x = s.seat[0]; s.y = s.seat[1];
+          const rev = [...s.enterPath].reverse().slice(1);
+          s.path = rev;
+          s.wpIndex = 0;
+          s.delay = 0.25 + idx * 0.3;
+          s.visible = true;
+          s.walking = true;
+          s.trail = [[s.x, s.y]];
+        });
+        setDoorOpen(true);
+        renderStudentsAndTrails();
+        lastFrameTs = 0;
+        animFrameId = requestAnimationFrame(stepAnimation);
+      }
+      renderUI();
+    }
+
+    function setPhoneMode(m) {
+      state.phoneMode = m;
+      renderUI();
+    }
+
+    function setDemoSpeed(isFast) {
+      state.demoSpeed = isFast;
+      startTimerLoop();
+      renderUI();
+    }
+
+    function skipWaitNow() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      state.phoneMode = 'auto';
+      state.btnTab = 'empty';
+      state.phase = 'empty';
+      state.secondsLeft = 0;
+      setDoorOpen(false);
+      students.forEach(s => { s.visible = false; s.walking = false; s.trail = []; });
+      renderStudentsAndTrails();
+      renderUI();
+    }
+
+    function startTimerLoop() {
+      if (timerLoopId) clearInterval(timerLoopId);
+      const ms = state.demoSpeed ? 100 : 1000;
+      const step = state.demoSpeed ? 12 : 1; // 5 seconds total in Fast Demo
+      timerLoopId = setInterval(() => {
+        if (state.phoneMode !== 'auto') return;
+        const movingNow = isAnyMovingInside() || state.phase === 'seated';
+        if (movingNow) {
+          state.secondsLeft = FULL_TIME;
+        } else if (state.phase === 'quiet' || state.phase === 'empty') {
+          if (state.secondsLeft > 0) state.secondsLeft = Math.max(0, state.secondsLeft - step);
+        }
+        renderUI();
+      }, ms);
+    }
+
+    function renderUI() {
+      const insideCount = countStudentsInside();
+      const motionActive = isAnyMovingInside() || state.phase === 'seated';
+      const powerOn =
+        state.phoneMode === 'force_on' ? true :
+        state.phoneMode === 'force_off' ? false :
+        (motionActive || state.secondsLeft > 0);
+
+      // Story button highlights
+      document.getElementById('btn-occupied').className = 'story-btn' + (state.btnTab === 'occupied' ? ' active-occupied' : '');
+      document.getElementById('btn-quiet').className = 'story-btn' + (state.btnTab === 'quiet' ? ' active-quiet' : '');
+      document.getElementById('btn-empty').className = 'story-btn' + (state.btnTab === 'empty' ? ' active-empty' : '');
+
+      // Phone mode highlights
+      document.getElementById('mode-auto').setAttribute('aria-pressed', String(state.phoneMode === 'auto'));
+      document.getElementById('mode-force-on').setAttribute('aria-pressed', String(state.phoneMode === 'force_on'));
+      document.getElementById('mode-force-off').setAttribute('aria-pressed', String(state.phoneMode === 'force_off'));
+
+      // Speed buttons
+      document.getElementById('btn-speed-demo').classList.toggle('active', state.demoSpeed);
+      document.getElementById('btn-speed-real').classList.toggle('active', !state.demoSpeed);
+      document.getElementById('timer-mode-badge').textContent = state.demoSpeed ? '5-Sec Fast Demo' : 'Real 10-Min Time';
+
+      // Room lighting, tubes, fans, controller LED
+      document.getElementById('room-darkness').setAttribute('opacity', powerOn ? '0' : '0.46');
+      document.getElementById('glow-1').style.opacity = powerOn ? '1' : '0';
+      document.getElementById('glow-2').style.opacity = powerOn ? '1' : '0';
+      document.getElementById('tube-1').setAttribute('fill', powerOn ? '#fef08a' : '#64748b');
+      document.getElementById('tube-2').setAttribute('fill', powerOn ? '#fef08a' : '#64748b');
+      document.getElementById('fan-1').classList.toggle('running', powerOn);
+      document.getElementById('fan-2').classList.toggle('running', powerOn);
+      document.getElementById('ctrl-led').setAttribute('fill', powerOn ? '#22c55e' : '#64748b');
+      document.getElementById('ctrl-status-txt').textContent = powerOn ? 'RELAY ON' : 'RELAY OFF';
+      document.getElementById('ctrl-status-txt').setAttribute('fill', powerOn ? '#86efac' : '#94a3b8');
+      document.getElementById('signal-wire').setAttribute('stroke', powerOn ? '#22c55e' : '#94a3b8');
+      document.getElementById('signal-wire').setAttribute('opacity', powerOn ? '0.75' : '0.25');
+
+      // PIR beams
+      const pirActive = motionActive;
+      ['svg-beam-corner', 'svg-beam-desk'].forEach(id => {
+        const el = document.getElementById(id);
+        el.setAttribute('stroke', pirActive ? 'rgba(16,185,129,0.55)' : 'rgba(148,163,184,0.35)');
+        el.style.opacity = pirActive ? '1' : '0.35';
       });
+      document.getElementById('pir-dot-corner').setAttribute('fill', pirActive ? '#10b981' : '#64748b');
+      document.getElementById('pir-dot-desk').setAttribute('fill', pirActive ? '#10b981' : '#64748b');
+
+      // HUD
+      const pPill = document.getElementById('hud-power-pill');
+      pPill.textContent = powerOn ? 'Lights & Fans: ON' : 'Lights & Fans: OFF';
+      pPill.className = powerOn ? (state.phoneMode === 'force_on' ? 'hud-pill warn' : 'hud-pill on') : 'hud-pill off';
+
+      const pplPill = document.getElementById('hud-people-pill');
+      pplPill.textContent = insideCount === 0 ? '0 Students (Empty)' : `${insideCount} ${insideCount === 1 ? 'Student' : 'Students'} Inside`;
+      document.getElementById('hud-watts').textContent = powerOn ? 'Power Use: 240 W' : 'Power Use: 0 W (Saved!)';
+
+      // Empty room overlay banner
+      const emptyOverlay = document.getElementById('empty-overlay');
+      emptyOverlay.classList.toggle('visible', insideCount === 0 && !powerOn && state.phoneMode === 'auto');
+
+      // Timer display
+      document.getElementById('timer-clock').textContent = fmtClock(state.secondsLeft);
+      const bar = document.getElementById('timer-bar');
+      bar.style.width = `${(state.secondsLeft / FULL_TIME) * 100}%`;
+      bar.style.background = state.secondsLeft === 0 ? '#94a3b8' : 'linear-gradient(90deg, #3b82f6, #10b981)';
+
+      const tex = document.getElementById('timer-explain');
+      if (state.phoneMode === 'force_on') tex.textContent = 'Phone override (FORCE ON) keeps appliances ON nonstop.';
+      else if (state.phoneMode === 'force_off') tex.textContent = 'Phone override (FORCE OFF) switched everything OFF immediately.';
+      else if (motionActive) tex.textContent = 'Students active inside—timer stays full at 10:00.';
+      else if (state.secondsLeft > 0) tex.textContent = 'No motion seen—counting down 10 minutes before auto shut-off...';
+      else tex.textContent = 'Timer reached 00:00 — lights & fans switched OFF automatically!';
+
+      // Plain-English Callout
+      const box = document.getElementById('story-callout');
+      const txt = document.getElementById('story-text');
+      if (state.phoneMode === 'force_on') {
+        box.className = 'story-callout state-override';
+        txt.innerHTML = '<strong>Phone Override (FORCE ON):</strong> The teacher forced lights &amp; fans ON manually from their Android app.';
+      } else if (state.phoneMode === 'force_off') {
+        box.className = 'story-callout state-override';
+        txt.innerHTML = '<strong>Phone Override (FORCE OFF):</strong> The teacher switched everything OFF immediately from their Android app.';
+      } else if (state.phase === 'entering') {
+        box.className = 'story-callout state-on';
+        txt.innerHTML = '<strong>Door opens — students are walking in!</strong> As soon as the first student steps past the doorway, the PIR sensor spots them and switches lights &amp; fans <strong>ON</strong>.';
+      } else if (state.phase === 'seated') {
+        box.className = 'story-callout state-on';
+        txt.innerHTML = '<strong>Class in session!</strong> Students are at their desks, lights are glowing, ceiling fans are spinning, and the 10-minute timer stays full.';
+      } else if (state.phase === 'quiet' && state.secondsLeft > 0) {
+        box.className = 'story-callout state-waiting';
+        txt.innerHTML = '<strong>Students are sitting quietly (Exam / Reading).</strong> Even with no large movement, the 10-minute safety delay keeps lights &amp; fans <strong>ON</strong> so nobody sits in the dark.';
+      } else if (state.phase === 'leaving') {
+        box.className = 'story-callout state-waiting';
+        txt.innerHTML = '<strong>Students are leaving the classroom!</strong> Watch them walk down the aisle and out the open door—once everyone is out, the 10-minute countdown begins.';
+      } else if (state.secondsLeft > 0) {
+        box.className = 'story-callout state-waiting';
+        txt.innerHTML = `<strong>Classroom is now empty!</strong> Waiting out the 10-minute safety timer (${fmtClock(state.secondsLeft)} left) before cutting power automatically...`;
+      } else {
+        box.className = 'story-callout state-off';
+        txt.innerHTML = '<strong>Nobody in the classroom — Lights &amp; Fans are OFF!</strong> Zero wasted electricity (0 W), saving up to 77.78% energy.';
+      }
+
+      // Live 4-step pipeline
+      const p1 = document.getElementById('pipe-1'), p2 = document.getElementById('pipe-2'), p3 = document.getElementById('pipe-3'), p4 = document.getElementById('pipe-4');
+      const s1 = document.getElementById('pipe-1-state'), s2 = document.getElementById('pipe-2-state'), s3 = document.getElementById('pipe-3-state'), s4 = document.getElementById('pipe-4-state');
+
+      p1.className = 'pipe-card ' + (pirActive ? 'lit-green' : 'lit-blue');
+      s1.textContent = pirActive ? 'Motion Detected!' : 'No Motion (Standby)';
+
+      if (state.phoneMode !== 'auto') {
+        p2.className = 'pipe-card lit-amber'; s2.textContent = state.phoneMode === 'force_on' ? 'Phone: FORCE ON' : 'Phone: FORCE OFF';
+      } else if (pirActive) {
+        p2.className = 'pipe-card lit-green'; s2.textContent = 'Timer Full (10:00)';
+      } else if (state.secondsLeft > 0) {
+        p2.className = 'pipe-card lit-amber'; s2.textContent = `Counting (${fmtClock(state.secondsLeft)})`;
+      } else {
+        p2.className = 'pipe-card lit-blue'; s2.textContent = 'Time Up (00:00)';
+      }
+
+      p3.className = 'pipe-card ' + (powerOn ? 'lit-green' : 'lit-blue');
+      s3.textContent = powerOn ? 'Power Switched ON' : 'Power Switched OFF';
+
+      p4.className = 'pipe-card ' + (powerOn ? 'lit-green' : 'lit-blue');
+      s4.textContent = powerOn ? 'Running (240 W)' : 'OFF (0 W Saved!)';
     }
 
-    function initEnergyChart() {
+    // Energy Chart
+    function initChart() {
       const canvas = document.getElementById('energyChart');
-      const box = document.getElementById('chart-container');
       if (!canvas) return;
       if (typeof Chart === 'undefined') {
-        if (box) box.innerHTML = '<div class="chart-fallback">Chart unavailable offline, but the savings percentage updates automatically.</div>';
-        renderEnergyOutputs();
+        document.getElementById('chart-wrap').innerHTML = '<p style="text-align:center;color:#64748b">Chart requires internet connection, but the savings percentage updates live.</p>';
+        renderEnergy();
         return;
       }
-
-      energyChartInstance = new Chart(canvas, {
+      chart = new Chart(canvas, {
         type: 'bar',
         data: {
-          labels: ['Without automation', 'With PIR automation'],
+          labels: ['Without PIR Sensor', 'With PIR Automation'],
           datasets: [
-            { label: 'Useful teaching hours', data: [simState.activeHours, simState.activeHours], backgroundColor: getCssToken('--data-1'), borderRadius: 6 },
-            { label: 'Empty-room wasted hours', data: [simState.emptyHours, 0], backgroundColor: getCssToken('--data-2'), borderRadius: 6 }
+            { label: 'Useful Class Hours', data: [state.activeHrs, state.activeHrs], backgroundColor: '#2563eb', borderRadius: 8 },
+            { label: 'Wasted Empty-Room Hours', data: [state.emptyHrs, 0], backgroundColor: '#f97316', borderRadius: 8 }
           ]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom', labels: { color: getCssToken('--on-surface'), font: { family: 'Inter, sans-serif', size: 13, weight: '500' }, boxWidth: 14, padding: 16 } },
-            tooltip: { callbacks: { label: function (ctx) { return `${ctx.dataset.label}: ${ctx.parsed.y} hrs/day`; } } }
-          },
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, padding: 16, font: { family: 'Inter, sans-serif', weight: '600' } } } },
           scales: {
-            x: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { color: getCssToken('--on-surface'), font: { family: 'Inter, sans-serif', size: 13, weight: '600' } } },
-            y: {
-              stacked: true, beginAtZero: true, suggestedMax: 11, border: { display: false },
-              grid: { color: getCssToken('--outline-variant') },
-              ticks: { color: getCssToken('--on-surface-variant'), font: { family: 'Inter, sans-serif', size: 12 }, callback: function (v) { return `${v} hrs`; } },
-              title: { display: true, text: 'Hours lights & fans stay ON per day', color: getCssToken('--on-surface-variant'), font: { family: 'Inter, sans-serif', size: 12, weight: '500' } }
-            }
+            x: { stacked: true, grid: { display: false }, border: { display: false } },
+            y: { stacked: true, beginAtZero: true, suggestedMax: 12, border: { display: false }, ticks: { callback: v => `${v} hrs` } }
           }
         }
       });
-      renderEnergyOutputs();
+      renderEnergy();
     }
 
-    function renderEnergyOutputs() {
-      const empty = Number(simState.emptyHours);
-      const active = Number(simState.activeHours);
-      const total = empty + active;
-      const pctSaved = total > 0 ? ((empty / total) * 100).toFixed(2) : '0.00';
-
-      const valLabel = document.getElementById('empty-hours-val');
-      if (valLabel) valLabel.textContent = `${empty} ${empty === 1 ? 'hr' : 'hrs'} / day`;
-      const slider = document.getElementById('empty-hours-slider');
-      if (slider) slider.value = String(empty);
-      const calcEl = document.getElementById('calc-savings');
-      if (calcEl) calcEl.textContent = `${pctSaved}%`;
-      const summaryEl = document.getElementById('energy-summary');
-      if (summaryEl) summaryEl.textContent = `With ${active} active teaching hours and ${empty} empty ${empty === 1 ? 'hour' : 'hours'} switched off automatically, daily electricity waste falls by ${pctSaved}% (report benchmark: 70%–80%, typically 77.78%).`;
-
-      if (energyChartInstance) {
-        energyChartInstance.data.datasets[0].data = [active, active];
-        energyChartInstance.data.datasets[1].data = [empty, 0];
-        energyChartInstance.update();
-      }
+    function renderEnergy() {
+      const e = Number(state.emptyHrs), a = Number(state.activeHrs);
+      const pct = ((e / (e + a)) * 100).toFixed(2);
+      document.getElementById('val-empty').textContent = `${e} ${e === 1 ? 'hr' : 'hrs'} / day`;
+      document.getElementById('val-active').textContent = `${a} ${a === 1 ? 'hr' : 'hrs'} / day`;
+      document.getElementById('sl-empty').value = String(e);
+      document.getElementById('sl-active').value = String(a);
+      document.getElementById('out-pct').textContent = `${pct}%`;
+      document.getElementById('out-summary').textContent = `With ${a} teaching ${a === 1 ? 'hour' : 'hours'} and ${e} empty ${e === 1 ? 'hour' : 'hours'} switched off automatically, daily electricity waste drops by ${pct}%.`;
+      const match = (e === 7 && a === 2) ? 'pre-typ' : (e === 7 && a === 3) ? 'pre-busy' : (e === 8 && a === 2) ? 'pre-exam' : '';
+      ['pre-typ', 'pre-busy', 'pre-exam'].forEach(id => document.getElementById(id).setAttribute('aria-pressed', String(id === match)));
+      if (chart) { chart.data.datasets[0].data = [a, a]; chart.data.datasets[1].data = [e, 0]; chart.update(); }
     }
 
-    function applyPreset(emptyHrs, activeHrs, presetId) {
-      simState.emptyHours = emptyHrs;
-      simState.activeHours = activeHrs;
-      simState.activePresetId = presetId;
-      ['preset-typical', 'preset-busy', 'preset-light'].forEach(function (id) {
-        document.getElementById(id)?.setAttribute('aria-pressed', String(id === presetId));
-      });
-      renderEnergyOutputs();
-      persistState();
-    }
+    function applyPreset(e, a) { state.emptyHrs = e; state.activeHrs = a; renderEnergy(); saveLocal(); }
+    function updateSliders() { state.emptyHrs = Number(document.getElementById('sl-empty').value); state.activeHrs = Number(document.getElementById('sl-active').value); renderEnergy(); saveLocal(); }
 
-    function updateEnergyChart(val) {
-      simState.emptyHours = Number(val);
-      simState.activePresetId = '';
-      ['preset-typical', 'preset-busy', 'preset-light'].forEach(function (id) {
-        document.getElementById(id)?.setAttribute('aria-pressed', 'false');
-      });
-      renderEnergyOutputs();
-      persistState();
-    }
-
-    function renderChecklist() {
-      let count = 0;
+    // Checklist
+    function renderChecks() {
+      let c = 0;
       for (let i = 1; i <= 5; i++) {
-        const isDone = simState.completedSteps.includes(i);
-        if (isDone) count++;
-        const cb = document.getElementById(`step-${i}`);
-        if (cb) {
-          cb.checked = isDone;
-          cb.closest('.step-item')?.classList.toggle('done', isDone);
-        }
+        const done = state.checks.includes(i);
+        if (done) c++;
+        const el = document.getElementById(`c${i}`);
+        if (el) { el.checked = done; el.closest('.check-item').classList.toggle('done', done); }
       }
-      const progressChip = document.getElementById('checklist-progress');
-      if (progressChip) {
-        progressChip.textContent = `${count} of 5 completed`;
-        progressChip.className = count === 5 ? 'chip positive' : 'chip';
-      }
-      const msgEl = document.getElementById('checklist-status-msg');
-      if (msgEl) {
-        if (count === 0) msgEl.textContent = 'Tick each step as you prepare your classroom installation.';
-        else if (count < 5) msgEl.textContent = `Great progress—${5 - count} ${5 - count === 1 ? 'step' : 'steps'} left before commissioning.`;
-        else msgEl.textContent = 'All five steps complete. Your classroom automation system is ready for daily use.';
-      }
+      const badge = document.getElementById('check-badge');
+      badge.textContent = `${c} of 5 Done`;
+      badge.className = c === 5 ? 'hud-pill on' : 'hud-pill off';
+      document.getElementById('check-msg').textContent = c === 5 ? 'All 5 steps complete! Ready to save classroom energy.' : 'Tick each step as you prepare—your progress saves automatically.';
     }
 
-    function toggleStep(stepNum, checked) {
-      if (checked) {
-        if (!simState.completedSteps.includes(stepNum)) simState.completedSteps.push(stepNum);
-      } else {
-        simState.completedSteps = simState.completedSteps.filter(function (n) { return n !== stepNum; });
-      }
-      renderChecklist();
-      persistState();
+    function toggleCheck(n, on) {
+      state.checks = on ? [...new Set([...state.checks, n])] : state.checks.filter(x => x !== n);
+      renderChecks(); saveLocal();
     }
 
-    function resetChecklist(btn) {
-      if (!btn) return;
+    function resetChecks(btn) {
       if (btn.dataset.armed !== 'true') {
-        btn.dataset.armed = 'true';
-        btn.textContent = 'Click again to reset';
-        clearTimeout(resetArmTimerId);
-        resetArmTimerId = setTimeout(function () {
-          btn.dataset.armed = 'false';
-          btn.textContent = 'Reset checklist';
-        }, 4000);
+        btn.dataset.armed = 'true'; btn.textContent = 'Click again to confirm';
+        clearTimeout(resetArmId);
+        resetArmId = setTimeout(() => { btn.dataset.armed = 'false'; btn.textContent = 'Reset Checklist'; }, 4000);
         return;
       }
-      clearTimeout(resetArmTimerId);
-      btn.dataset.armed = 'false';
-      btn.textContent = 'Reset checklist';
-      simState.completedSteps = [];
-      renderChecklist();
-      persistState();
+      clearTimeout(resetArmId); btn.dataset.armed = 'false'; btn.textContent = 'Reset Checklist';
+      state.checks = []; renderChecks(); saveLocal();
     }
 
-    function initApp() {
-      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') lucide.createIcons();
-      loadSavedState();
-      ['preset-typical', 'preset-busy', 'preset-light'].forEach(function (id) {
-        document.getElementById(id)?.setAttribute('aria-pressed', String(id === simState.activePresetId));
-      });
-      syncSpeedButton();
-      updateSimulatorUI();
-      initEnergyChart();
-      renderChecklist();
-      startSimulationLoop();
+    function boot() {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      loadLocal();
+      renderStudentsAndTrails();
+      renderUI();
+      initChart();
+      renderChecks();
+      startTimerLoop();
     }
 
-    document.addEventListener('DOMContentLoaded', initApp);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
   </script>
 </body>
 </html>
